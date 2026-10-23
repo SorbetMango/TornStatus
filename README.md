@@ -25,6 +25,9 @@ A sleek, lightweight, and modern desktop status bar suite for [Torn City](https:
   - **Medium (1920px)**: Full HD widescreen layout.
   - **Large (3840px)**: Designed for 4K and ultrawide resolutions.
   - *Run multiple bars simultaneously across different screens!*
+- **🔍 UI Scaling (High-DPI & Small Screens)**:
+  - Independent scaling for each widget (`ScaleMedium`, `ScaleSmall`, `ScaleLarge`) configurable directly from the Settings GUI (100%, 115%, 125%, 135%, 150%) or via `UserVariables.inc`.
+  - Seamlessly scales text, emojis, vector badges, margins, and the travel progress bar while preserving pixel-perfect alignment and design. Ideal for 13–14" laptops!
 - **🚀 Local API Cache Architecture**:
   - Status bars cache the latest API response locally (`@Resources/Cache/user.json`).
   - Modular popups open instantly (0 ms latency) without consuming extra API calls or risking rate limits (100 req/min).
