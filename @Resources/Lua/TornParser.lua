@@ -124,7 +124,8 @@ function ParseFactionData(rawJson)
     if data.error then
         Bang('StatusTitleText', "API ERROR: " .. tostring(data.error.error))
         Bang('StatusTitleTextSmall', "API ERROR: " .. tostring(data.error.error))
-        Bang('StatusTitleColor', '239,68,68,255')
+        local errColor = (string.lower(SKIN:GetVariable('ThemeMode') or 'dark') == 'mono') and '0,0,0,255' or '239,68,68,255'
+        Bang('StatusTitleColor', errColor)
         Bang('StatusTitleWeight', '700')
         Bang('StatusRightText', "")
         return
@@ -143,7 +144,8 @@ function ParseData(rawJson)
     if data.error then
         Bang('StatusTitleText', "API ERROR: " .. tostring(data.error.error))
         Bang('StatusTitleTextSmall', "API ERROR: " .. tostring(data.error.error))
-        Bang('StatusTitleColor', '239,68,68,255')
+        local errColor = (string.lower(SKIN:GetVariable('ThemeMode') or 'dark') == 'mono') and '0,0,0,255' or '239,68,68,255'
+        Bang('StatusTitleColor', errColor)
         Bang('StatusTitleWeight', '700')
         Bang('StatusRightText', "")
         return
@@ -167,14 +169,26 @@ function ParseData(rawJson)
 end
 
 function Tick()
+    local themeMode = string.lower(SKIN:GetVariable('ThemeMode') or 'dark')
+    local isMono = (themeMode == 'mono' or themeMode == 'monochrome')
     local elapsed = math.max(0, os.time() - fetchTime)
     Bang('SyncAgoText', elapsed .. "s")
-    if elapsed > 30 then
-        Bang('SyncIconColor', '248,113,113,220')
-        Bang('SyncTooltip', 'Sync warning: ' .. elapsed .. 's since last update#CRLF#Click to force sync API')
+    if isMono then
+        if elapsed > 30 then
+            Bang('SyncIconColor', '0,0,0,255')
+            Bang('SyncTooltip', 'Sync warning: ' .. elapsed .. 's since last update#CRLF#Click to force sync API')
+        else
+            Bang('SyncIconColor', '255,255,255,255')
+            Bang('SyncTooltip', 'Synced ' .. elapsed .. 's ago#CRLF#Click to force sync API')
+        end
     else
-        Bang('SyncIconColor', SKIN:GetVariable('TextMuted') or '71,85,105,255')
-        Bang('SyncTooltip', 'Synced ' .. elapsed .. 's ago#CRLF#Click to force sync API')
+        if elapsed > 30 then
+            Bang('SyncIconColor', '248,113,113,220')
+            Bang('SyncTooltip', 'Sync warning: ' .. elapsed .. 's since last update#CRLF#Click to force sync API')
+        else
+            Bang('SyncIconColor', SKIN:GetVariable('TextMuted') or '71,85,105,255')
+            Bang('SyncTooltip', 'Synced ' .. elapsed .. 's ago#CRLF#Click to force sync API')
+        end
     end
 
     -- Player identity
@@ -215,10 +229,10 @@ function Tick()
     if rwStart > 0 then
         local rwLeft = rwStart - os.time()
         if rwLeft > 0 and rwLeft <= 259200 then
-            Bang('RwText', "[\\x2694] " .. FormatTimeDHMS(rwLeft))
+            Bang('RwText', "[\x2694] " .. FormatTimeDHMS(rwLeft))
             Bang('DrugLink', 'https://www.torn.com/factions.php?step=your#/tab=armory')
         elseif rwLeft <= 0 then
-            Bang('RwText', "[\\x2694] " .. FormatNumber(theirScore) .. " vs " .. FormatNumber(ourScore))
+            Bang('RwText', "[\x2694] " .. FormatNumber(theirScore) .. " vs " .. FormatNumber(ourScore))
             Bang('DrugLink', 'https://www.torn.com/factions.php?step=your#/tab=armory')
         else
             Bang('RwText', "")
@@ -230,7 +244,7 @@ function Tick()
     end
 
     -- Status & Travel
-        local travelLeft = 0
+    local travelLeft = 0
     local travelTotal = 1
     local travelPct = 0
     local dest = "UNKNOWN"
@@ -268,9 +282,15 @@ function Tick()
         Bang('HideNormal', '1')
         Bang('TravelPct', travelPct)
         Bang('TravelIsReturning', isReturning)
-        Bang('BarBaseColor', '209,180,74,255')
-        Bang('TravelColor', '209,180,74,255')
-        Bang('StatusTitleColor', '209,180,74,255')
+        if isMono then
+            Bang('BarBaseColor', '0,0,0,255')
+            Bang('TravelColor', '0,0,0,255')
+            Bang('StatusTitleColor', '0,0,0,255')
+        else
+            Bang('BarBaseColor', '209,180,74,255')
+            Bang('TravelColor', '209,180,74,255')
+            Bang('StatusTitleColor', '209,180,74,255')
+        end
         Bang('StatusTitleWeight', '700')
         Bang('StatusRightText', "")
     elseif state == "HOSPITAL" and stateLeft > 0 then
@@ -285,9 +305,15 @@ function Tick()
         Bang('HideNormal', '1')
         Bang('TravelPct', hospPct)
         Bang('TravelIsReturning', 0)
-        Bang('BarBaseColor', '239,68,68,255')
-        Bang('TravelColor', '239,68,68,255')
-        Bang('StatusTitleColor', '239,68,68,255')
+        if isMono then
+            Bang('BarBaseColor', '0,0,0,255')
+            Bang('TravelColor', '0,0,0,255')
+            Bang('StatusTitleColor', '0,0,0,255')
+        else
+            Bang('BarBaseColor', '239,68,68,255')
+            Bang('TravelColor', '239,68,68,255')
+            Bang('StatusTitleColor', '239,68,68,255')
+        end
         Bang('StatusTitleWeight', '700')
         Bang('StatusRightText', "")
     elseif state == "JAIL" and stateLeft > 0 then
@@ -302,9 +328,15 @@ function Tick()
         Bang('HideNormal', '1')
         Bang('TravelPct', jailPct)
         Bang('TravelIsReturning', 0)
-        Bang('BarBaseColor', '102,128,20,255')
-        Bang('TravelColor', '102,128,20,255')
-        Bang('StatusTitleColor', '102,128,20,255')
+        if isMono then
+            Bang('BarBaseColor', '0,0,0,255')
+            Bang('TravelColor', '0,0,0,255')
+            Bang('StatusTitleColor', '0,0,0,255')
+        else
+            Bang('BarBaseColor', '102,128,20,255')
+            Bang('TravelColor', '102,128,20,255')
+            Bang('StatusTitleColor', '102,128,20,255')
+        end
         Bang('StatusTitleWeight', '700')
         Bang('StatusRightText', "")
     else
@@ -328,7 +360,11 @@ function Tick()
         Bang('HideTravelIcon', '1')
         Bang('HideNormal', '0')
         Bang('TravelPct', 0)
-        Bang('StatusTitleColor', '100,116,139,255')
+        if isMono then
+            Bang('StatusTitleColor', '0,0,0,255')
+        else
+            Bang('StatusTitleColor', '100,116,139,255')
+        end
         Bang('StatusTitleWeight', '400')
     end
 
@@ -341,10 +377,20 @@ function Tick()
     Bang('EnergyFullText', (eCur >= eMax or eLeft <= 0) and "" or ("Full in " .. FormatTimeHM(eLeft)))
     
     local eColor = "180,180,180,100"
-    if eCur >= eMax then
-        eColor = "132,204,22,255"
-    elseif eCur > (eMax / 2) then
-        eColor = "31,41,30,255"
+    if isMono then
+        if eCur >= eMax then
+            eColor = "0,0,0,255"
+        elseif eCur > (eMax / 2) then
+            eColor = "128,128,128,255"
+        else
+            eColor = "255,255,255,255"
+        end
+    else
+        if eCur >= eMax then
+            eColor = "132,204,22,255"
+        elseif eCur > (eMax / 2) then
+            eColor = "31,41,30,255"
+        end
     end
     Bang('EnergyStatusColor', eColor)
     Bang('EnergyTooltip', (eCur >= eMax) and (FormatNumber(eCur) .. " / " .. FormatNumber(eMax)) or (FormatNumber(eCur) .. " / " .. FormatNumber(eMax) .. "#CRLF#Full in " .. FormatTimeHM(eLeft)))
@@ -363,10 +409,20 @@ function Tick()
     end
     
     local nColor = "180,180,180,100"
-    if nCur >= nMax then
-        nColor = "234,88,12,255"
-    elseif nCur > (nMax / 2) then
-        nColor = "100,60,50,255"
+    if isMono then
+        if nCur >= nMax then
+            nColor = "0,0,0,255"
+        elseif nCur > (nMax / 2) then
+            nColor = "128,128,128,255"
+        else
+            nColor = "255,255,255,255"
+        end
+    else
+        if nCur >= nMax then
+            nColor = "234,88,12,255"
+        elseif nCur > (nMax / 2) then
+            nColor = "100,60,50,255"
+        end
     end
     Bang('NerveStatusColor', nColor)
     Bang('NerveTooltip', (nCur >= nMax) and (FormatNumber(nCur) .. " / " .. FormatNumber(nMax)) or (FormatNumber(nCur) .. " / " .. FormatNumber(nMax) .. "#CRLF#Full in " .. FormatTimeHM(nLeft)))
@@ -395,25 +451,37 @@ function Tick()
 
     if msgCount > 0 then
         Bang('MessagesCountText', tostring(msgCount) .. ' ')
-        Bang('MessagesColor', activeGreen)
+        Bang('MessagesColor', isMono and '0,0,0,255' or activeGreen)
         Bang('MessagesTooltip', 'Messages: ' .. msgCount .. ' unread')
     else
         Bang('MessagesCountText', '')
-        Bang('MessagesColor', inactiveColor)
+        Bang('MessagesColor', isMono and '255,255,255,255' or inactiveColor)
         Bang('MessagesTooltip', 'Messages: None')
     end
 
     if eventCount > 0 then
         Bang('EventsCountText', tostring(eventCount))
-        Bang('EventsCountColor', activeGreen)
-        Bang('EventsCircleColor', activeGreen)
-        Bang('EventsExclColor', '24,26,31,255')
+        if isMono then
+            Bang('EventsCountColor', '0,0,0,255')
+            Bang('EventsCircleColor', '0,0,0,255')
+            Bang('EventsExclColor', '255,255,255,255')
+        else
+            Bang('EventsCountColor', activeGreen)
+            Bang('EventsCircleColor', activeGreen)
+            Bang('EventsExclColor', '24,26,31,255')
+        end
         Bang('EventsTooltip', 'Events: ' .. eventCount .. ' unread')
     else
         Bang('EventsCountText', '')
-        Bang('EventsCountColor', inactiveColor)
-        Bang('EventsCircleColor', '100,116,139,90')
-        Bang('EventsExclColor', '180,180,180,180')
+        if isMono then
+            Bang('EventsCountColor', '255,255,255,255')
+            Bang('EventsCircleColor', '255,255,255,255')
+            Bang('EventsExclColor', '160,160,160,255')
+        else
+            Bang('EventsCountColor', inactiveColor)
+            Bang('EventsCircleColor', '100,116,139,90')
+            Bang('EventsExclColor', '180,180,180,180')
+        end
         Bang('EventsTooltip', 'Events: None')
     end
 
@@ -423,7 +491,11 @@ function Tick()
     Bang('DrugGlowAlpha', dLeft <= 0 and "255" or "0")
     Bang('DrugStatusAlpha', dLeft <= 0 and "255" or "100")
     local dColor = "180,180,180,100"
-    if dLeft <= 0 then dColor = "239,68,68,255" end
+    if isMono then
+        dColor = dLeft <= 0 and "0,0,0,255" or "255,255,255,255"
+    else
+        if dLeft <= 0 then dColor = "239,68,68,255" end
+    end
     Bang('DrugStatusColor', dColor)
     Bang('DrugTooltip', dLeft <= 0 and "Drug: Ready" or ("Drug CD#CRLF#" .. FormatTimeHHMMSS(dLeft)))
 
@@ -434,10 +506,20 @@ function Tick()
     local maxBoosterCD = 86400
     if bLeft > 86400 then maxBoosterCD = 172800 end
     local bColor = "180,180,180,100"
-    if bLeft <= 0 then
-        bColor = "234,88,12,255"
-    elseif bLeft < (maxBoosterCD / 2) then
-        bColor = "100,60,50,255"
+    if isMono then
+        if bLeft <= 0 then
+            bColor = "0,0,0,255"
+        elseif bLeft < (maxBoosterCD / 2) then
+            bColor = "128,128,128,255"
+        else
+            bColor = "255,255,255,255"
+        end
+    else
+        if bLeft <= 0 then
+            bColor = "234,88,12,255"
+        elseif bLeft < (maxBoosterCD / 2) then
+            bColor = "100,60,50,255"
+        end
     end
     Bang('BoostStatusColor', bColor)
     Bang('BoostTooltip', bLeft <= 0 and "Booster: Ready" or ("Booster CD#CRLF#" .. FormatTimeHHMMSS(bLeft)))
@@ -448,10 +530,20 @@ function Tick()
     Bang('MedStatusAlpha', mLeft <= 0 and "255" or "100")
     local maxMedCD = 21600
     local mColor = "180,180,180,100"
-    if mLeft <= 0 then
-        mColor = "56,189,248,255"
-    elseif mLeft < (maxMedCD / 2) then
-        mColor = "35,100,145,255"
+    if isMono then
+        if mLeft <= 0 then
+            mColor = "0,0,0,255"
+        elseif mLeft < (maxMedCD / 2) then
+            mColor = "128,128,128,255"
+        else
+            mColor = "255,255,255,255"
+        end
+    else
+        if mLeft <= 0 then
+            mColor = "56,189,248,255"
+        elseif mLeft < (maxMedCD / 2) then
+            mColor = "35,100,145,255"
+        end
     end
     Bang('MedStatusColor', mColor)
     Bang('MedTooltip', mLeft <= 0 and "Medical: Ready" or ("Medical CD#CRLF#" .. FormatTimeHHMMSS(mLeft)))

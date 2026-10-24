@@ -31,8 +31,12 @@ A sleek, lightweight, and modern desktop status bar suite for [Torn City](https:
 - **🚀 Local API Cache Architecture**:
   - Status bars cache the latest API response locally (`@Resources/Cache/user.json`).
   - Modular popups open instantly (0 ms latency) without consuming extra API calls or risking rate limits (100 req/min).
-- **🛡️ Safe `.rmskin` Updates**: User settings (`APIKey`, `BgAlpha`, custom theme colors) are isolated in `UserVariables.inc` so they are **never overwritten** when updating.
-- **⚙️ Integrated GUI Settings**: One-click API key setup, theme switches (Dark / Light), opacity controls, and independent bar toggles.
+- **🎨 Multiple Themes (Dark / Light / Mono Black)**:
+  - **Dark**: The classic cyberpunk/Obsidian theme with neon-green energy, orange nerve, and colored indicators.
+  - **Light**: High-contrast theme for bright desktops and light wallpapers.
+  - **Mono Black (Monochrome)**: Sleek, minimalistic aesthetic with pitch-black status text, travel bar, and cash. Inactive icons are crisp white, 50% thresholds are subtle gray, and full/active states trigger deep solid black.
+- **🛡️ Safe `.rmskin` Updates**: User settings (`APIKey`, `BgAlpha`, custom theme colors, scales) are isolated in `UserVariables.inc` so they are **never overwritten** when updating.
+- **⚙️ Integrated GUI Settings**: One-click API key setup, theme switches (Dark / Light / Mono Black), UI scale buttons (100%–150%), opacity controls, and independent bar toggles.
 
 ---
 
