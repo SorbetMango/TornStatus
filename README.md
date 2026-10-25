@@ -11,12 +11,12 @@ A sleek, lightweight, and modern desktop status bar suite for [Torn City](https:
 
 ## ✨ Features
 
-- **⚡ Live Vitals & Timers**: Energy, Nerve, Life, and Happy with full-time indicators and automatic status color coding.
+- **⚡ Live Vitals & Timers**: Energy (`⚡ 150/150`), Nerve (`🔥 45/45`), Life, and Happy with full-time indicators and automatic status color coding.
 - **✈️ Interactive Travel Tracker**:
   - Real-time progress bar tracking destination, remaining flight time, and ETA.
   - Direction-aware airplane indicator (outbound vs. returning).
   - Hospital & Jail progress counters with dynamic color themes.
-- **💊 Cooldown Monitoring**: Drug, Medical, and Booster cooldown timers with active / ready states.
+- **💊 Cooldown Monitoring**: Live countdown timers for Booster (`🚀`), Medical (`🏥`), and Drug (`💊`) cooldowns (e.g. `00:00:00` when ready or `02:15:30` when active).
 - **⚔️ Ranked War Alerts**: Live war state, opponent names, countdown timer, and faction vs. enemy scoreboards.
 - **💵 Cash & Financials**: Live on-hand cash display with quick links to the Stock Market and City Bank.
 - **🔔 Notifications**: Unread message indicator (`✉`) and events counter (`!`) linking straight to Torn.
@@ -43,10 +43,10 @@ A sleek, lightweight, and modern desktop status bar suite for [Torn City](https:
 ## 📸 Preview & Bar Layout
 
 ```text
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ Okay // TORN CITY   💵 $1,132,775   ⚔ 1,420 vs 980          🚀 🏥 💊   ⚡ 🔥   ✉ 🔔 ↻ │
-│ [==================================== ✈ =============================================] │
-└────────────────────────────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ Okay // TORN CITY   💵 $1,132,775   ⚔ 1,420 vs 980          🚀 00:00:00  🏥 00:00:00  💊 00:00:00   ⚡ 150/150  🔥 45/45   ✉ 🔔 ↻ │
+│ [==================================================== ✈ ==============================================================] │
+└─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---

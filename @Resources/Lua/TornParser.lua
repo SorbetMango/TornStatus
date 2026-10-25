@@ -44,11 +44,15 @@ function FormatTimeHHMMSS(seconds)
     local h = math.floor(seconds / 3600)
     local m = math.floor((seconds % 3600) / 60)
     local s = seconds % 60
-    if h > 0 then
-        return string.format("%02d:%02d:%02d", h, m, s)
-    else
-        return string.format("%02d:%02d", m, s)
-    end
+    return string.format("%02d:%02d:%02d", h, m, s)
+end
+
+function FormatTimeFullHHMMSS(seconds)
+    if seconds <= 0 then return "00:00:00" end
+    local h = math.floor(seconds / 3600)
+    local m = math.floor((seconds % 3600) / 60)
+    local s = seconds % 60
+    return string.format("%02d:%02d:%02d", h, m, s)
 end
 
 function FormatTimeHM(seconds)
@@ -153,6 +157,7 @@ function ParseData(rawJson)
     fetchTime = os.time()
     dataReady = true
     WriteCache('user.json', rawJson)
+    api.server_time = tonumber(data.server_time) or 0
     api.energy = data.energy or {}
     api.nerve = data.nerve or {}
     api.happy = data.happy or {}
@@ -171,14 +176,16 @@ end
 function Tick()
     local themeMode = string.lower(SKIN:GetVariable('ThemeMode') or 'dark')
     local isMono = (themeMode == 'mono' or themeMode == 'monochrome')
+    local travelBgColor = SKIN:GetVariable('TravelBarBgColor') or (isMono and '0,0,0,30' or '255,255,255,10')
     local elapsed = math.max(0, os.time() - fetchTime)
+    local currentServerTime = (api.server_time and api.server_time > 0) and (api.server_time + elapsed) or os.time()
     Bang('SyncAgoText', elapsed .. "s")
     if isMono then
         if elapsed > 30 then
             Bang('SyncIconColor', '0,0,0,255')
             Bang('SyncTooltip', 'Sync warning: ' .. elapsed .. 's since last update#CRLF#Click to force sync API')
         else
-            Bang('SyncIconColor', '255,255,255,255')
+            Bang('SyncIconColor', travelBgColor)
             Bang('SyncTooltip', 'Synced ' .. elapsed .. 's ago#CRLF#Click to force sync API')
         end
     else
@@ -227,7 +234,7 @@ function Tick()
     end
 
     if rwStart > 0 then
-        local rwLeft = rwStart - os.time()
+        local rwLeft = rwStart - currentServerTime
         if rwLeft > 0 and rwLeft <= 259200 then
             Bang('RwText', "[\x2694] " .. FormatTimeDHMS(rwLeft))
             Bang('DrugLink', 'https://www.torn.com/factions.php?step=your#/tab=armory')
@@ -259,7 +266,7 @@ function Tick()
 
     local state = string.upper(api.state)
     local stateUntil = tonumber(api.state_until) or 0
-    local stateLeft = math.max(0, stateUntil - os.time())
+    local stateLeft = math.max(0, stateUntil - currentServerTime)
     local isReturning = (dest == "Torn" or dest == "Torn City") and 1 or 0
 
     if state ~= lastState then
@@ -269,6 +276,10 @@ function Tick()
     end
     if state == "HOSPITAL" and stateLeft > maxHospitalTime then maxHospitalTime = stateLeft end
     if state == "JAIL" and stateLeft > maxJailTime then maxJailTime = stateLeft end
+    if stateLeft <= 0 then
+        if state == "HOSPITAL" then maxHospitalTime = 0 end
+        if state == "JAIL" then maxJailTime = 0 end
+    end
 
     if travelLeft > 0 then
         local timeStr = FormatTimeHHMMSS(travelLeft)
@@ -374,6 +385,7 @@ function Tick()
     local eLeft = math.max(0, (tonumber(api.energy.fulltime) or 0) - elapsed)
     Bang('EnergyPct', Pct(eCur, eMax))
     Bang('EnergyValStr', FormatNumber(eCur) .. " / " .. FormatNumber(eMax) .. (eCur > eMax and " OVER" or ""))
+    Bang('EnergyText', FormatNumber(eCur) .. "/" .. FormatNumber(eMax))
     Bang('EnergyFullText', (eCur >= eMax or eLeft <= 0) and "" or ("Full in " .. FormatTimeHM(eLeft)))
     
     local eColor = "180,180,180,100"
@@ -383,7 +395,7 @@ function Tick()
         elseif eCur > (eMax / 2) then
             eColor = "128,128,128,255"
         else
-            eColor = "255,255,255,255"
+            eColor = travelBgColor
         end
     else
         if eCur >= eMax then
@@ -402,6 +414,7 @@ function Tick()
     
     Bang('NervePct', Pct(nCur, nMax))
     Bang('NerveValStr', FormatNumber(nCur) .. " / " .. FormatNumber(nMax))
+    Bang('NerveText', FormatNumber(nCur) .. "/" .. FormatNumber(nMax))
     if nCur >= nMax then
         Bang('NerveFullText', "")
     else
@@ -415,7 +428,7 @@ function Tick()
         elseif nCur > (nMax / 2) then
             nColor = "128,128,128,255"
         else
-            nColor = "255,255,255,255"
+            nColor = travelBgColor
         end
     else
         if nCur >= nMax then
@@ -455,7 +468,7 @@ function Tick()
         Bang('MessagesTooltip', 'Messages: ' .. msgCount .. ' unread')
     else
         Bang('MessagesCountText', '')
-        Bang('MessagesColor', isMono and '255,255,255,255' or inactiveColor)
+        Bang('MessagesColor', isMono and travelBgColor or inactiveColor)
         Bang('MessagesTooltip', 'Messages: None')
     end
 
@@ -474,9 +487,9 @@ function Tick()
     else
         Bang('EventsCountText', '')
         if isMono then
-            Bang('EventsCountColor', '255,255,255,255')
-            Bang('EventsCircleColor', '255,255,255,255')
-            Bang('EventsExclColor', '160,160,160,255')
+            Bang('EventsCountColor', travelBgColor)
+            Bang('EventsCircleColor', travelBgColor)
+            Bang('EventsExclColor', '0,0,0,0')
         else
             Bang('EventsCountColor', inactiveColor)
             Bang('EventsCircleColor', '100,116,139,90')
@@ -487,12 +500,12 @@ function Tick()
 
     -- Cooldowns
     local dLeft = math.max(0, (tonumber(api.cooldowns.drug) or 0) - elapsed)
-    Bang('DrugTime', FormatTimeHHMMSS(dLeft))
+    Bang('DrugTime', FormatTimeFullHHMMSS(dLeft))
     Bang('DrugGlowAlpha', dLeft <= 0 and "255" or "0")
     Bang('DrugStatusAlpha', dLeft <= 0 and "255" or "100")
     local dColor = "180,180,180,100"
     if isMono then
-        dColor = dLeft <= 0 and "0,0,0,255" or "255,255,255,255"
+        dColor = dLeft <= 0 and "0,0,0,255" or travelBgColor
     else
         if dLeft <= 0 then dColor = "239,68,68,255" end
     end
@@ -500,7 +513,7 @@ function Tick()
     Bang('DrugTooltip', dLeft <= 0 and "Drug: Ready" or ("Drug CD#CRLF#" .. FormatTimeHHMMSS(dLeft)))
 
     local bLeft = math.max(0, (tonumber(api.cooldowns.booster) or 0) - elapsed)
-    Bang('BoostTime', FormatTimeHHMMSS(bLeft))
+    Bang('BoostTime', FormatTimeFullHHMMSS(bLeft))
     Bang('BoostGlowAlpha', bLeft <= 0 and "255" or "0")
     Bang('BoostStatusAlpha', bLeft <= 0 and "255" or "100")
     local maxBoosterCD = 86400
@@ -512,7 +525,7 @@ function Tick()
         elseif bLeft < (maxBoosterCD / 2) then
             bColor = "128,128,128,255"
         else
-            bColor = "255,255,255,255"
+            bColor = travelBgColor
         end
     else
         if bLeft <= 0 then
@@ -525,7 +538,7 @@ function Tick()
     Bang('BoostTooltip', bLeft <= 0 and "Booster: Ready" or ("Booster CD#CRLF#" .. FormatTimeHHMMSS(bLeft)))
 
     local mLeft = math.max(0, (tonumber(api.cooldowns.medical) or 0) - elapsed)
-    Bang('MedTime', FormatTimeHHMMSS(mLeft))
+    Bang('MedTime', FormatTimeFullHHMMSS(mLeft))
     Bang('MedGlowAlpha', mLeft <= 0 and "255" or "0")
     Bang('MedStatusAlpha', mLeft <= 0 and "255" or "100")
     local maxMedCD = 21600
@@ -536,7 +549,7 @@ function Tick()
         elseif mLeft < (maxMedCD / 2) then
             mColor = "128,128,128,255"
         else
-            mColor = "255,255,255,255"
+            mColor = travelBgColor
         end
     else
         if mLeft <= 0 then
