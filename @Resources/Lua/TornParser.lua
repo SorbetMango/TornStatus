@@ -92,7 +92,8 @@ local function Notify(events)
         SKIN:Bang('!ActivateConfig', toastConfig, 'Toast.ini')
     end
     if notifySound then
-        SKIN:Bang('!Play', (os.getenv('WINDIR') or 'C:\\Windows') .. '\\Media\\notify.wav')
+        local sound = (os.getenv('WINDIR') or 'C:\\Windows') .. '\\Media\\notify.wav'
+        SKIN:Bang('[Play "' .. sound .. '"]')
     end
 end
 
