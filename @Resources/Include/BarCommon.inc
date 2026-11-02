@@ -9,6 +9,10 @@ BarX=(Round(20 * #Scale#))
 BarY=(Round(29 * #Scale#))
 BarW=(#Width# - Round(40 * #Scale#))
 BarH=(Max(2, Round(3 * #Scale#)))
+; Left row: text shares a bottom edge so different sizes keep one baseline.
+; Emoji use another font with taller lines, so they get meters of their own.
+RowBottom=(Round(22 * #Scale#))
+RowMiddle=(Round(15 * #Scale#))
 
 [StyleIcon]
 Y=(Round(7 * #Scale#))
@@ -19,9 +23,20 @@ AntiAlias=1
 SolidColor=0,0,0,1
 DynamicVariables=1
 
-[StyleLeftText]
+[StyleLeftIcon]
 X=(Round(15 * #Scale#))R
-Y=(Round(8 * #Scale#))
+Y=#RowMiddle#
+StringAlign=LeftCenter
+FontFace=Segoe UI Emoji
+FontSize=(Round(9 * #Scale#))
+AntiAlias=1
+SolidColor=0,0,0,1
+DynamicVariables=1
+
+[StyleLeftText]
+X=(Round(4 * #Scale#))R
+Y=#RowBottom#
+StringAlign=LeftBottom
 FontFace=#FontMono#
 InlineSetting=Weight | 600
 AntiAlias=1
@@ -127,14 +142,30 @@ InlineSetting=Weight | #StatusTitleWeight#
 LeftMouseUpAction=["https://www.torn.com/page.php?sid=travel"]
 ToolTipText=#TravelTooltip#
 
+[MeterCashIcon]
+Meter=String
+MeterStyle=StyleLeftIcon
+FontColor=#CashColor#
+Text=💵
+LeftMouseUpAction=["https://www.torn.com/stockexchange.php"]
+ToolTipText=Go to Stock Market
+
 [MeterCashVal]
 Meter=String
 MeterStyle=StyleLeftText
 FontSize=(Round(#StatusFontSize# * #Scale#))
 FontColor=#CashColor#
-Text=💵 $#CashOnHand#
+Text=$#CashOnHand#
 LeftMouseUpAction=["https://www.torn.com/stockexchange.php"]
 ToolTipText=Go to Stock Market
+
+[MeterRWIcon]
+Meter=String
+MeterStyle=StyleLeftIcon
+FontColor=#TextDim#
+Text=#RwIcon#
+LeftMouseUpAction=["https://www.torn.com/factions.php?step=your#/war/rank"]
+ToolTipText=#RwTooltip#
 
 [MeterRWText]
 Meter=String
@@ -148,6 +179,14 @@ InlineSetting3=Color | #RwOurColor#
 InlinePattern3=(?<=vs )([\d,]+)
 LeftMouseUpAction=["https://www.torn.com/factions.php?step=your#/war/rank"]
 ToolTipText=#RwTooltip#
+
+[MeterChainIcon]
+Meter=String
+MeterStyle=StyleLeftIcon
+FontColor=#ChainColor#
+Text=#ChainIcon#
+LeftMouseUpAction=["https://www.torn.com/factions.php?step=your#/war/chain"]
+ToolTipText=#ChainTooltip#
 
 [MeterChainText]
 Meter=String

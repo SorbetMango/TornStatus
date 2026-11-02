@@ -8,8 +8,8 @@ local M = {}
 
 -- Rainmeter character references, resolved by the String meter.
 -- Backslash must stay escaped: Lua 5.1 would turn \x into a plain x.
-local ICON_WAR = '[\\x2694] '
-local ICON_CHAIN = '[\\x26D3] '
+local ICON_WAR = '[\\x2694]'
+local ICON_CHAIN = '[\\x26D3]'
 
 local LINK_ITEMS = 'https://www.torn.com/item.php'
 local LINK_ARMORY = 'https://www.torn.com/factions.php?step=your#/tab=armory'
@@ -212,16 +212,17 @@ local function renderWar(s, vars, serverNow)
             local left = start - serverNow
             if left <= 0 then
                 live = true
-                text = ICON_WAR .. M.formatNumber(theirScore) .. ' vs ' .. M.formatNumber(ourScore)
+                text = M.formatNumber(theirScore) .. ' vs ' .. M.formatNumber(ourScore)
                 tooltip = 'Ranked war vs ' .. enemy
                 link = LINK_ARMORY
             elseif left <= WAR_COUNTDOWN_WINDOW then
-                text = ICON_WAR .. M.formatDHMS(left)
+                text = M.formatDHMS(left)
                 tooltip = 'Ranked war vs ' .. enemy .. ' starts in ' .. M.formatDHMS(left)
                 link = LINK_ARMORY
             end
         end
     end
+    vars.RwIcon = text ~= '' and ICON_WAR or ''
     vars.RwText = text
     vars.RwTooltip = tooltip
     vars.DrugLink = link
@@ -236,13 +237,15 @@ local function renderChain(s, vars, now, pal)
         left = secondsLeft(chain.timeout, now - s.factionFetch)
     end
     if left <= 0 then
+        vars.ChainIcon = ''
         vars.ChainText = ''
         vars.ChainTooltip = ''
         vars.ChainColor = pal.chain
         return false
     end
     local max = tonumber(chain.max) or 0
-    vars.ChainText = ICON_CHAIN .. M.formatNumber(current) .. '/' .. M.formatNumber(max) .. ' ' .. M.formatDHMS(left)
+    vars.ChainIcon = ICON_CHAIN
+    vars.ChainText = M.formatNumber(current) .. '/' .. M.formatNumber(max) .. ' ' .. M.formatDHMS(left)
     vars.ChainTooltip = 'Faction chain#CRLF#Breaks in ' .. M.formatDHMS(left)
     vars.ChainColor = left < 60 and pal.error or pal.chain
     return true
@@ -255,7 +258,9 @@ local function compactExtras(vars)
             vars.TravelTooltip = vars.TravelTooltip .. '#CRLF#' .. vars[key]
         end
     end
+    vars.RwIcon = ''
     vars.RwText = ''
+    vars.ChainIcon = ''
     vars.ChainText = ''
 end
 
