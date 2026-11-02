@@ -176,7 +176,8 @@ end
 function Tick()
     local themeMode = string.lower(SKIN:GetVariable('ThemeMode') or 'dark')
     local isMono = (themeMode == 'mono' or themeMode == 'monochrome')
-    local travelBgColor = SKIN:GetVariable('TravelBarBgColor') or (isMono and '0,0,0,30' or '255,255,255,10')
+    local isMonoWhite = (themeMode == 'monowhite' or themeMode == 'white')
+    local travelBgColor = SKIN:GetVariable('TravelBarBgColor') or (isMono and '0,0,0,30' or (isMonoWhite and '255,255,255,30' or '255,255,255,10'))
     local elapsed = math.max(0, os.time() - fetchTime)
     local currentServerTime = (api.server_time and api.server_time > 0) and (api.server_time + elapsed) or os.time()
     Bang('SyncAgoText', elapsed .. "s")
@@ -297,10 +298,23 @@ function Tick()
             Bang('BarBaseColor', '0,0,0,255')
             Bang('TravelColor', '0,0,0,255')
             Bang('StatusTitleColor', '0,0,0,255')
+            Bang('TrailBaseColor', '0,0,0')
+            Bang('TrailColorStart', '0,0,0,' .. (SKIN:GetVariable('TravelTrailStartAlpha') or '0'))
+            Bang('TrailColorEnd', '0,0,0,' .. (SKIN:GetVariable('TravelTrailEndAlpha') or '255'))
+        elseif isMonoWhite then
+            Bang('BarBaseColor', '255,255,255,255')
+            Bang('TravelColor', '255,255,255,255')
+            Bang('StatusTitleColor', '255,255,255,255')
+            Bang('TrailBaseColor', '255,255,255')
+            Bang('TrailColorStart', '255,255,255,' .. (SKIN:GetVariable('TravelTrailStartAlpha') or '0'))
+            Bang('TrailColorEnd', '255,255,255,' .. (SKIN:GetVariable('TravelTrailEndAlpha') or '255'))
         else
             Bang('BarBaseColor', '209,180,74,255')
             Bang('TravelColor', '209,180,74,255')
             Bang('StatusTitleColor', '209,180,74,255')
+            Bang('TrailBaseColor', '209,180,74')
+            Bang('TrailColorStart', '209,180,74,' .. (SKIN:GetVariable('TravelTrailStartAlpha') or '0'))
+            Bang('TrailColorEnd', '209,180,74,' .. (SKIN:GetVariable('TravelTrailEndAlpha') or '255'))
         end
         Bang('StatusTitleWeight', '700')
         Bang('StatusRightText', "")
@@ -320,6 +334,10 @@ function Tick()
             Bang('BarBaseColor', '0,0,0,255')
             Bang('TravelColor', '0,0,0,255')
             Bang('StatusTitleColor', '0,0,0,255')
+        elseif isMonoWhite then
+            Bang('BarBaseColor', '255,255,255,255')
+            Bang('TravelColor', '255,255,255,255')
+            Bang('StatusTitleColor', '255,255,255,255')
         else
             Bang('BarBaseColor', '239,68,68,255')
             Bang('TravelColor', '239,68,68,255')
@@ -343,6 +361,10 @@ function Tick()
             Bang('BarBaseColor', '0,0,0,255')
             Bang('TravelColor', '0,0,0,255')
             Bang('StatusTitleColor', '0,0,0,255')
+        elseif isMonoWhite then
+            Bang('BarBaseColor', '255,255,255,255')
+            Bang('TravelColor', '255,255,255,255')
+            Bang('StatusTitleColor', '255,255,255,255')
         else
             Bang('BarBaseColor', '102,128,20,255')
             Bang('TravelColor', '102,128,20,255')
@@ -373,6 +395,8 @@ function Tick()
         Bang('TravelPct', 0)
         if isMono then
             Bang('StatusTitleColor', '0,0,0,255')
+        elseif isMonoWhite then
+            Bang('StatusTitleColor', '255,255,255,255')
         else
             Bang('StatusTitleColor', '100,116,139,255')
         end
@@ -499,6 +523,8 @@ function Tick()
     end
 
     -- Cooldowns
+    local textWhite = SKIN:GetVariable('TextWhite') or '255,255,255,255'
+
     local dLeft = math.max(0, (tonumber(api.cooldowns.drug) or 0) - elapsed)
     Bang('DrugTime', FormatTimeFullHHMMSS(dLeft))
     Bang('DrugGlowAlpha', dLeft <= 0 and "255" or "0")
@@ -510,6 +536,7 @@ function Tick()
         if dLeft <= 0 then dColor = "239,68,68,255" end
     end
     Bang('DrugStatusColor', dColor)
+    Bang('DrugValColor', dLeft <= 0 and dColor or textWhite)
     Bang('DrugTooltip', dLeft <= 0 and "Drug: Ready" or ("Drug CD#CRLF#" .. FormatTimeHHMMSS(dLeft)))
 
     local bLeft = math.max(0, (tonumber(api.cooldowns.booster) or 0) - elapsed)
@@ -535,6 +562,7 @@ function Tick()
         end
     end
     Bang('BoostStatusColor', bColor)
+    Bang('BoostValColor', bLeft <= 0 and bColor or textWhite)
     Bang('BoostTooltip', bLeft <= 0 and "Booster: Ready" or ("Booster CD#CRLF#" .. FormatTimeHHMMSS(bLeft)))
 
     local mLeft = math.max(0, (tonumber(api.cooldowns.medical) or 0) - elapsed)
@@ -559,5 +587,6 @@ function Tick()
         end
     end
     Bang('MedStatusColor', mColor)
+    Bang('MedValColor', mLeft <= 0 and mColor or textWhite)
     Bang('MedTooltip', mLeft <= 0 and "Medical: Ready" or ("Medical CD#CRLF#" .. FormatTimeHHMMSS(mLeft)))
 end
