@@ -2,136 +2,151 @@
 
 [![Rainmeter](https://img.shields.io/badge/Rainmeter-4.5%2B-blue.svg)](https://www.rainmeter.net/)
 [![Game](https://img.shields.io/badge/Torn%20City-API%20Integrated-green.svg)](https://www.torn.com/)
-[![Version](https://img.shields.io/badge/Version-0.1.0-orange.svg)](#)
-[![License](https://img.shields.io/badge/License-Free%20to%20use-lightgrey.svg)](#)
+[![Version](https://img.shields.io/badge/Version-0.2.0-orange.svg)](version.txt)
+[![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)](LICENSE)
 
-A sleek, lightweight, and modern desktop status bar suite for [Torn City](https://www.torn.com/) players, powered by [Rainmeter](https://www.rainmeter.net/). Monitor your vital stats, travel progress, cooldowns, and faction wars directly on your desktop without cluttering your browser.
+A lightweight desktop status bar suite for [Torn City](https://www.torn.com/) players, powered by [Rainmeter](https://www.rainmeter.net/). Monitor your vitals, travel, cooldowns and faction activity directly on your desktop.
 
 ---
 
 ## ✨ Features
 
-- **⚡ Live Vitals & Timers**: Energy (`⚡ 150/150`), Nerve (`🔥 45/45`), Life, and Happy with full-time indicators and automatic status color coding.
-- **✈️ Interactive Travel Tracker**:
-  - Real-time progress bar tracking destination, remaining flight time, and ETA.
-  - Direction-aware airplane indicator (outbound vs. returning).
-  - Hospital & Jail progress counters with dynamic color themes.
-- **💊 Cooldown Monitoring**: Live countdown timers for Booster (`🚀`), Medical (`🏥`), and Drug (`💊`) cooldowns (e.g. `00:00:00` when ready or `02:15:30` when active).
-- **⚔️ Ranked War Alerts**: Live war state, opponent names, countdown timer, and faction vs. enemy scoreboards.
-- **💵 Cash & Financials**: Live on-hand cash display with quick links to the Stock Market and City Bank.
-- **🔔 Notifications**: Unread message indicator (`✉`) and events counter (`!`) linking straight to Torn.
-- **🖥️ Multi-Size & Multi-Monitor Support**:
-  - **Small (510px)**: Compact bar perfect for secondary monitors or tight desktop setups.
-  - **Medium (1920px)**: Full HD widescreen layout.
-  - **Large (3840px)**: Designed for 4K and ultrawide resolutions.
-  - *Run multiple bars simultaneously across different screens!*
-- **🔍 UI Scaling (High-DPI & Small Screens)**:
-  - Independent scaling for each widget (`ScaleMedium`, `ScaleSmall`, `ScaleLarge`) configurable directly from the Settings GUI (100%, 115%, 125%, 135%, 150%) or via `UserVariables.inc`.
-  - Seamlessly scales text, emojis, vector badges, margins, and the travel progress bar while preserving pixel-perfect alignment and design. Ideal for 13–14" laptops!
-- **🚀 Local API Cache Architecture**:
-  - Status bars cache the latest API response locally (`@Resources/Cache/user.json`).
-  - Modular popups open instantly (0 ms latency) without consuming extra API calls or risking rate limits (100 req/min).
-- **🎨 Multiple Themes (Dark / Light / Mono Black)**:
-  - **Dark**: The classic cyberpunk/Obsidian theme with neon-green energy, orange nerve, and colored indicators.
-  - **Light**: High-contrast theme for bright desktops and light wallpapers.
-  - **Mono Black (Monochrome)**: Sleek, minimalistic aesthetic with pitch-black status text, travel bar, and cash. Inactive icons are crisp white, 50% thresholds are subtle gray, and full/active states trigger deep solid black.
-- **🛡️ Safe `.rmskin` Updates**: User settings (`APIKey`, `BgAlpha`, custom theme colors, scales) are isolated in `UserVariables.inc` so they are **never overwritten** when updating.
-- **⚙️ Integrated GUI Settings**: One-click API key setup, theme switches (Dark / Light / Mono Black), UI scale buttons (100%–150%), opacity controls, and independent bar toggles.
+- **Vitals**: Energy, Nerve, Life and Happy with status colors and "full in" tooltips. The Small bar shows Energy and Nerve as icons with tooltips.
+- **Travel tracker**: contrail and direction-aware airplane, remaining time and ETA.
+- **Hospital & Jail**: countdown with a progress bar.
+- **Cooldowns**: Booster, Medical and Drug timers, showing `READY` when available.
+- **Ranked war**: countdown, live score and the opponent's name in the tooltip.
+- **Faction chain**: length, limit and a local countdown that turns urgent under a minute.
+- **Notifications**: optional toast and sound when you land, leave hospital or jail, or a cooldown ends. Unread message and event indicators link straight to Torn.
+- **Bars for every screen**:
+  - **Auto**: fits the width of the monitor it sits on.
+  - **Medium** (1920px), **Large** (3840px) and **Small** (510px, icons only, war and chain in the title tooltip).
+- **UI scaling**: independent 100%–150% scale for each bar.
+- **Four themes**: Dark, Light, Mono Black and Mono White.
+- **Clear problem states**: missing key, API errors and lost connection are shown on the bar instead of silently stale data.
+- **Overview popup**: reads the local cache, so it makes no API calls.
+- **Safe updates**: your settings in `UserVariables.inc` are preserved when you install a new `.rmskin`, and the Settings window tells you when a new version is out.
 
 ---
 
 ## 📸 Preview & Bar Layout
 
 ```text
-┌─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│ Okay // TORN CITY   💵 $1,132,775   ⚔ 1,420 vs 980          🚀 00:00:00  🏥 00:00:00  💊 00:00:00   ⚡ 150/150  🔥 45/45   ✉ 🔔 ↻ │
-│ [==================================================== ✈ ==============================================================] │
-└─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ Okay // TORN CITY  💵 $1,132,775  ⚔ 1,420 vs 980  ⛓ 120/250 02:31   😊 5,025/5,025  ❤ 3,000/4,000  🚀 READY  🏥 READY  💊 02:15:30  ⚡ 150/150  🔥 45/45  ✉ ● ↻ │
+│ ================================================= ✈                                                                   │
+└───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
 ## 📥 Installation
 
-### Method 1: `.rmskin` Package (Recommended)
-1. Download the latest `TornStatus.rmskin` from the [Releases](#) tab.
-2. Double-click the file to open the Rainmeter Skin Installer.
-3. Click **Install**.
-4. The Settings window will automatically open (or right-click the bar ➔ **Open Settings**).
-5. Paste your Torn API Key and click **Save**.
+### Method 1: `.rmskin` package (recommended)
+1. Download the latest `TornStatus-<version>.rmskin` from [Releases](https://github.com/SorbetMango/TornStatus/releases).
+2. Double-click the file and click **Install**. The Settings window opens.
+3. Paste your Torn API key and press Enter.
+4. Enable a bar under **Widgets**.
 
-### Method 2: Manual Installation (Git)
+### Method 2: Manual installation (Git)
 1. Clone this repository into your Rainmeter skins directory:
    ```bash
-   git clone https://github.com/YourUsername/TornStatus.git "%USERPROFILE%\Documents\Rainmeter\Skins\TornStatus"
+   git clone https://github.com/SorbetMango/TornStatus.git "%USERPROFILE%\Documents\Rainmeter\Skins\TornStatus"
    ```
-2. Open Rainmeter, click **Refresh All** in the Manage window.
-3. Expand `TornStatus` ➔ `StatusBar` ➔ choose `Small`, `Medium`, or `Large` and click **Load**.
+2. In Rainmeter, click **Refresh All** in the Manage window.
+3. Load `TornStatus\Settings\Settings.ini`, paste your API key and enable a bar.
 
 ---
 
 ## 🔑 Getting Your Torn API Key
 
-1. Log into your account on [Torn City](https://www.torn.com/).
-2. Navigate to your [API Preferences](https://www.torn.com/preferences.php#tab=api).
-3. Generate a key with at least **Public / Minimal** access (or use an existing key).
-4. Paste it into the `TornStatus` Settings window.
+1. Open your [API preferences](https://www.torn.com/preferences.php#tab=api).
+2. Create a key with **Limited** access. Public or Minimal keys are not enough because the bar reads your cash, which needs Limited access.
+3. Paste it into the Settings window.
 
 > [!NOTE]
-> **Privacy & Security**: Your API key is stored locally on your machine in `@Resources\UserVariables.inc`. It is **never** shared, transmitted, or logged anywhere other than making direct HTTPS requests to `api.torn.com`.
+> **Privacy**: the key is stored locally in `@Resources\UserVariables.inc`, masked in the Settings window, and only sent over HTTPS to `api.torn.com`. The bar's latest response is cached in `%APPDATA%\Rainmeter\TornStatus.user.json`. Don't share either file.
 
 ---
 
-## 🎮 Controls & Shortcuts
+## 🎮 Controls
 
 | Action | Control | Result |
 | :--- | :--- | :--- |
-| **Open Settings** | Right-click bar ➔ `Open Settings` | Opens configuration GUI |
-| **Toggle Overview Popup** | Right-click bar ➔ `Toggle Overview Popup` | Opens/closes instant cached overview window |
-| **Force API Refresh** | Click `↻` (Sync icon) | Triggers immediate API fetch |
-| **Open Torn Pages** | Click any status icon (⚡, 🔥, 💊, ✉, 💵, etc.) | Opens the corresponding Torn page in your browser |
-| **Move / Position** | Click & drag (when Draggable is enabled in Rainmeter) | Repositions the bar on your screen |
+| **Open Settings** | Right-click bar ➔ `Open Settings` | Opens the configuration window |
+| **Overview popup** | Right-click bar ➔ `Toggle Overview Popup` | Opens or closes the cached overview |
+| **Force API refresh** | Click `↻` | Fetches your data immediately |
+| **Open Torn pages** | Click any status icon or value | Opens the matching Torn page |
+| **Move** | Drag the bar (when Draggable is enabled in Rainmeter) | Repositions it |
 
 ---
 
 ## 🏗️ Architecture & Development
 
-The suite is structured for modularity, clean code separation, and safe packaging:
-
 ```text
 TornStatus/
 ├── @Resources/
-│   ├── UserVariables.inc       # User preferences (APIKey, opacity, theme). Protected during updates!
-│   ├── SystemVariables.inc     # Static internal variables (Version, fonts, color palettes).
-│   ├── Settings.inc            # Legacy wrapper for backward compatibility.
+│   ├── UserVariables.inc       # User preferences. Preserved by updates. APIKey stays empty in git!
+│   ├── SystemVariables.inc     # Version, URLs, fonts, cache path.
 │   ├── Include/
-│   │   ├── TornAPI.inc         # Core WebParser measures, state variables & Lua bridge.
-│   │   └── Updater.inc         # GitHub remote version comparison stub.
-│   ├── Cache/                  # Local cached API payloads (user.json, faction.json).
+│   │   ├── BarBase.inc         # Window options, variables and API measures of a real bar.
+│   │   ├── BarCommon.inc       # Meters shared by all bars.
+│   │   ├── BarFull.inc         # Full layout: icons, values, Life and Happy.
+│   │   ├── BarSmall.inc        # Compact layout.
+│   │   ├── TornAPI.inc         # WebParser measures.
+│   │   ├── TornVars.inc        # Runtime variable defaults.
+│   │   ├── DialogStyles.inc    # Look of the dialog windows.
+│   │   └── Updater.inc         # Version check, used by Settings.
 │   └── Lua/
-│       ├── json.lua            # Pure Lua JSON parser.
-│       └── TornParser.lua      # Business logic: timers, formatters, and cache persistence.
-├── StatusBar/
-│   ├── Small/StatusBarSmall.ini       # 510px config
-│   ├── Medium/StatusBarMedium.ini     # 1920px config
-│   └── Large/StatusBarLarge.ini       # 3840px / 4K config
-├── Popups/
-│   └── TemplatePopup/TemplatePopup.ini # Zero-API-call modal popup consuming local Cache
-└── Settings/
-    └── Settings.ini            # Configuration manager window
+│       ├── TornCore.lua        # All logic: API data in, skin variables out. No SKIN access.
+│       ├── TornThemes.lua      # Every color of every theme.
+│       ├── TornParser.lua      # Status bar script: WebParser, cache, notifications.
+│       ├── TornPopup.lua       # Overview popup script.
+│       ├── TornSettings.lua    # Settings window script.
+│       └── json.lua            # rxi's JSON library.
+├── StatusBar/{Auto,Medium,Large,Small}/  # One small wrapper per bar.
+├── Popups/{TemplatePopup,Toast}/
+├── Settings/Settings.ini
+├── Test/                       # Fixture-driven test bars and unit tests (not packaged).
+├── TestController/             # Screenshot & Test Studio (not packaged).
+└── tools/                      # Repository checks and the package builder.
 ```
 
-### Adding New Pop-ups
-To build a custom popup (e.g. Travel details, Chain counter, Stock portfolio):
-1. Create a new folder under `Popups\<YourPopupName>\`.
-2. Add your `.ini` file including `#@#UserVariables.inc` and `#@#SystemVariables.inc`.
-3. Use `WebParser` pointing to `file://#UserCacheFile#` to read the cached data without triggering network requests.
-4. Call `[!ToggleConfig "TornStatus\Popups\<YourPopupName>" "<YourPopupName>.ini"]` from any meter on the main status bar.
+### Your API key and git
+`UserVariables.inc` is committed with an empty `APIKey`. Right after cloning, tell git to ignore your local copy so your key and settings can't be committed by accident:
+
+```bash
+git update-index --skip-worktree "@Resources/UserVariables.inc"
+```
+
+To change the file's defaults, run the same command with `--no-skip-worktree`, make the change and blank the key before committing. `tools/check_repo.py` and CI reject a staged key.
+
+### File encodings
+Rainmeter reads Unicode only from UTF-16 LE files, so:
+- `.ini` files and `BarCommon.inc`/`BarFull.inc` are UTF-16 LE. Git stores them as UTF-8 (see `.gitattributes`), so diffs stay readable.
+- Every other `.inc` and all `.lua` files must stay pure ASCII. In Lua, use Rainmeter character references like `'[\\x2694]'`.
+
+### Testing
+Everything below works without an API key:
+
+| What | How |
+| :--- | :--- |
+| Unit tests | Load `TornStatus\Test\Unit`, or `lua Test/Unit/tests.lua` from the repository root (Lua 5.1) |
+| Visual scenarios | Load `TornStatus\Test`. Test Studio opens and feeds fixtures through the real `TornCore` |
+| Repository rules | `python tools/check_repo.py` |
+| Package | `python tools/build_rmskin.py` builds `dist/*.rmskin` from `HEAD` only, so a local key can't be packed |
+
+CI runs all of this. Pushing a `v*` tag also publishes the package as a release. Keep `version.txt` and `SkinVersion` in sync.
+
+### Adding new popups
+1. Create `Popups\<YourPopupName>\<YourPopupName>.ini`, including `UserVariables.inc` and `SystemVariables.inc`.
+2. Copy `TemplatePopup.ini` and `TornPopup.lua`: read `#UserCacheFile#` and decode it with `json.lua`, which is safe against changes in the API's key order.
+3. Open it with `[!ToggleConfig "TornStatus\Popups\<YourPopupName>" "<YourPopupName>.ini"]`.
 
 ---
 
 ## 🎁 Support & Credits
 
 - **Author**: `Sorbeta_Mango` [`4034124`]
-- **License**: Free to use and modify. Credit appreciated!
-- **Donations / Tips**: If you find this skin useful, in-game tips or items sent to [Sorbeta_Mango [4034124]](https://www.torn.com/profiles.php?XID=4034124) are warmly welcomed!
+- **License**: [MIT](LICENSE). `json.lua` is © rxi, also MIT.
+- **Donations**: if you find this skin useful, in-game tips or items sent to [Sorbeta_Mango [4034124]](https://www.torn.com/profiles.php?XID=4034124) are warmly welcomed!
