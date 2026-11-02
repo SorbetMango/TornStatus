@@ -1,0 +1,416 @@
+-- ============================================================
+--  TornStatus - unit tests for TornCore
+--  Plain lua5.1:  lua Test/Unit/tests.lua   (from the repository root)
+--  Rainmeter:     load the TornStatus\Test\Unit config
+--  Keep this file ASCII.
+-- ============================================================
+
+local function run(paths, log)
+    local json = dofile(paths.lua .. 'json.lua')
+    local core = dofile(paths.lua .. 'TornCore.lua')
+    local themes = dofile(paths.lua .. 'TornThemes.lua')
+
+    local passed, failures = 0, {}
+    local NOW = 1800000000
+
+    local function test(name, fn)
+        local ok, err = pcall(fn)
+        if ok then
+            passed = passed + 1
+        else
+            failures[#failures + 1] = name
+            log('FAIL ' .. name .. ': ' .. tostring(err))
+        end
+    end
+
+    local function eq(actual, expected)
+        if actual ~= expected then
+            error('expected [' .. tostring(expected) .. '] got [' .. tostring(actual) .. ']', 2)
+        end
+    end
+
+    local function fixture(name)
+        local file = assert(io.open(paths.fixtures .. name, 'r'))
+        local raw = file:read('*a')
+        file:close()
+        return json.decode(raw)
+    end
+
+    local function opts(theme, extra)
+        local o = { palette = themes.palette(theme or 'Dark'), text = 'TEXT', clock = NOW }
+        for k, v in pairs(extra or {}) do o[k] = v end
+        return o
+    end
+
+    local function stateWith(patch)
+        local user = fixture('user.json')
+        if patch then patch(user) end
+        local s = core.newState()
+        core.applyUser(s, user, NOW)
+        return s
+    end
+
+    local function title(s, offset, o)
+        local vars = core.view(s, NOW + (offset or 0), o or opts())
+        return vars.StatusTitleText, vars
+    end
+
+    -- Formatting ------------------------------------------------
+    test('formatNumber groups thousands', function()
+        eq(core.formatNumber(1132775), '1,132,775')
+        eq(core.formatNumber(0), '0')
+        eq(core.formatNumber(999), '999')
+        eq(core.formatNumber(-1500), '-1,500')
+    end)
+    test('formatNumber never uses scientific notation', function()
+        eq(core.formatNumber(123456789012345678), '123,456,789,012,345,680')
+    end)
+    test('formatHMS', function()
+        eq(core.formatHMS(0), '00:00:00')
+        eq(core.formatHMS(3661), '01:01:01')
+        eq(core.formatHMS(90170), '25:02:50')
+    end)
+    test('formatDHMS', function()
+        eq(core.formatDHMS(59), '00:59')
+        eq(core.formatDHMS(3661), '01:01:01')
+        eq(core.formatDHMS(90061), '1d 01h 01m')
+    end)
+    test('formatAgo', function()
+        eq(core.formatAgo(45), '45s')
+        eq(core.formatAgo(3840), '1h 4m')
+    end)
+
+    -- Status line -----------------------------------------------
+    test('okay in Torn City', function()
+        eq(title(stateWith()), 'Okay // TORN CITY')
+    end)
+    test('abroad is not labelled okay', function()
+        local s = stateWith(function(u) u.status = { state = 'Abroad', description = 'In China', ['until'] = 0 } end)
+        eq(title(s), 'Abroad // CHINA')
+    end)
+    test('other states keep their own name', function()
+        local s = stateWith(function(u) u.status = { state = 'Federal', description = 'In federal jail for 3 days', ['until'] = 0 } end)
+        eq(title(s), 'Federal // FEDERAL JAIL FOR 3 DAYS')
+    end)
+    test('hospital counts down from local clock', function()
+        local s = stateWith(function(u)
+            u.status = { state = 'Hospital', description = 'In hospital for 2 mins', ['until'] = u.server_time + 120 }
+        end)
+        eq(title(s), '+ In hospital for 00:02:00')
+        eq(title(s, 20), '+ In hospital for 00:01:40')
+    end)
+    test('expired hospital never shows okay or stale description', function()
+        local s = stateWith(function(u)
+            u.status = { state = 'Hospital', description = 'In hospital for 2 mins', ['until'] = u.server_time + 120 }
+        end)
+        title(s)
+        eq(title(s, 125), 'Leaving hospital...')
+    end)
+    test('expired jail never shows okay', function()
+        local s = stateWith(function(u)
+            u.status = { state = 'Jail', description = 'In jail for 1 min', ['until'] = u.server_time + 60 }
+        end)
+        title(s)
+        eq(title(s, 61), 'Leaving jail...')
+    end)
+    test('landed but not synced shows landing', function()
+        local s = stateWith(function(u)
+            u.travel = { destination = 'China', time_left = 30, timestamp = NOW + 30, departed = NOW - 970 }
+            u.status = { state = 'Traveling', description = 'Traveling from Torn to China', ['until'] = 0 }
+        end)
+        eq(string.sub(title(s), 1, 20), 'Traveling to China  ')
+        eq(title(s, 31), 'Landing...')
+    end)
+
+    -- Travel ----------------------------------------------------
+    test('travel shows contrail and plane, not the fill', function()
+        local s = stateWith(function(u)
+            u.travel = { destination = 'China', time_left = 500, timestamp = NOW + 500, departed = NOW - 500 }
+        end)
+        local _, vars = title(s)
+        eq(vars.HideTravelTrail, '0')
+        eq(vars.HideTravelIcon, '0')
+        eq(vars.HideTravel, '1')
+        eq(vars.TravelPct, 50)
+        eq(vars.TravelIsReturning, 0)
+    end)
+    test('return trip flips direction', function()
+        local s = stateWith(function(u)
+            u.travel = { destination = 'Torn', time_left = 500, timestamp = NOW + 500, departed = NOW - 500 }
+        end)
+        local _, vars = title(s)
+        eq(vars.TravelIsReturning, 1)
+    end)
+    test('compact title drops the ETA', function()
+        local s = stateWith(function(u)
+            u.travel = { destination = 'China', time_left = 500, timestamp = NOW + 500, departed = NOW - 500 }
+        end)
+        eq(title(s, 0, opts('Dark', { compact = true })), 'To China  00:08:20')
+    end)
+    test('compact countdown titles are short', function()
+        local s = stateWith(function(u)
+            u.status = { state = 'Hospital', description = 'x', ['until'] = u.server_time + 120 }
+        end)
+        eq(title(s, 0, opts('Dark', { compact = true })), '+ Hospital 00:02:00')
+    end)
+    test('compact bar moves war and chain to the tooltip', function()
+        local s = stateWith()
+        core.applyFaction(s, fixture('faction.json'), NOW)
+        local _, vars = title(s, 0, opts('Dark', { compact = true }))
+        eq(vars.RwText, '')
+        eq(vars.ChainText, '')
+        eq(vars.TravelTooltip, 'Travel#CRLF#Ranked war vs Enemy Faction#CRLF#Faction chain#CRLF#Breaks in 03:20')
+    end)
+    test('travel tooltip is filled in', function()
+        local s = stateWith(function(u)
+            u.travel = { destination = 'China', time_left = 500, timestamp = NOW + 500, departed = NOW - 500 }
+        end)
+        local _, vars = title(s)
+        eq(string.sub(vars.TravelTooltip, 1, 18), 'Traveling to China')
+    end)
+    test('hospital uses the fill, not the contrail', function()
+        local s = stateWith(function(u)
+            u.status = { state = 'Hospital', description = 'x', ['until'] = u.server_time + 100 }
+        end)
+        local _, vars = title(s)
+        eq(vars.HideTravel, '0')
+        eq(vars.HideTravelBg, '0')
+        eq(vars.HideTravelTrail, '1')
+        eq(vars.TravelPct, 100)
+    end)
+
+    -- Errors ----------------------------------------------------
+    test('API error stays visible after data was received', function()
+        local s = stateWith()
+        title(s)
+        eq(core.applyUser(s, { error = { code = 2, error = 'Incorrect key' } }, NOW + 30), false)
+        eq(title(s, 31), 'API ERROR: Incorrect key')
+        eq(title(s, 90), 'API ERROR: Incorrect key')
+    end)
+    test('next good payload clears the API error', function()
+        local s = stateWith()
+        core.applyUser(s, { error = { code = 5, error = 'Too many requests' } }, NOW)
+        core.applyUser(s, fixture('user.json'), NOW)
+        eq(title(s), 'Okay // TORN CITY')
+    end)
+    test('error before any data is shown', function()
+        local s = core.newState()
+        core.applyUser(s, { error = { code = 2, error = 'Incorrect key' } }, NOW)
+        eq(title(s), 'API ERROR: Incorrect key')
+    end)
+    test('missing key asks for setup', function()
+        local s = core.newState()
+        s.noKey = true
+        eq(title(s), 'No API key - right-click > Open Settings')
+    end)
+    test('offline before any data is shown', function()
+        local s = core.newState()
+        s.offline = true
+        eq(title(s), 'Offline - retrying...')
+    end)
+    test('offline with data keeps status and flags the sync icon', function()
+        local s = stateWith()
+        s.offline = true
+        local text, vars = title(s, 10)
+        eq(text, 'Okay // TORN CITY')
+        eq(vars.SyncIconColor, themes.palette('Dark').syncWarn)
+        eq(string.sub(vars.SyncTooltip, 1, 16), 'Connection error')
+    end)
+    test('faction error leaves the status line alone', function()
+        local s = stateWith()
+        eq(core.applyFaction(s, { error = { code = 6, error = 'Incorrect ID-entity relation' } }, NOW), false)
+        eq(title(s), 'Okay // TORN CITY')
+    end)
+
+    -- Sync ------------------------------------------------------
+    test('sync warning has margin over the polling interval', function()
+        local s = stateWith()
+        local pal = themes.palette('Dark')
+        local _, fresh = title(s, 31)
+        eq(fresh.SyncIconColor, pal.syncOk)
+        local _, stale = title(s, 91)
+        eq(stale.SyncIconColor, pal.syncWarn)
+    end)
+
+    -- Ranked war and chain ---------------------------------------
+    local function warState(offset)
+        local s = stateWith()
+        local faction = fixture('faction.json')
+        if offset then faction.wars.ranked.start = NOW + offset end
+        core.applyFaction(s, faction, NOW)
+        return s
+    end
+    test('war icon is an escaped Rainmeter character reference', function()
+        local _, vars = title(warState())
+        eq(vars.RwText, '[\\x2694] 13,400 vs 15,200')
+    end)
+    test('war tooltip names the opponent', function()
+        local _, vars = title(warState())
+        eq(vars.RwTooltip, 'Ranked war vs Enemy Faction')
+    end)
+    test('upcoming war counts down', function()
+        local _, vars = title(warState(3600))
+        eq(vars.RwText, '[\\x2694] 01:00:00')
+    end)
+    test('far future war stays hidden', function()
+        local _, vars = title(warState(300000))
+        eq(vars.RwText, '')
+    end)
+    test('no war hides the text and restores the item link', function()
+        local s = stateWith()
+        core.applyFaction(s, { wars = { ranked = nil } }, NOW)
+        local _, vars = title(s)
+        eq(vars.RwText, '')
+        eq(vars.DrugLink, 'https://www.torn.com/item.php')
+    end)
+    test('finished war is hidden', function()
+        local s = stateWith()
+        local faction = fixture('faction.json')
+        faction.wars.ranked['end'] = NOW - 10
+        core.applyFaction(s, faction, NOW)
+        local _, vars = title(s)
+        eq(vars.RwText, '')
+    end)
+    test('chain counts down locally', function()
+        local s = warState()
+        local _, vars = title(s, 50)
+        eq(vars.ChainText, '[\\x26D3] 120/250 02:30')
+    end)
+    test('chain turns urgent under a minute', function()
+        local s = warState()
+        local _, vars = title(s, 150)
+        eq(vars.ChainColor, themes.palette('Dark').error)
+    end)
+    test('expired chain disappears', function()
+        local s = warState()
+        local _, vars = title(s, 201)
+        eq(vars.ChainText, '')
+    end)
+    test('live war asks for fast faction polling', function()
+        local _, info = core.view(warState(), NOW, opts())
+        eq(info.factionFast, true)
+    end)
+    test('quiet faction stays on the slow poll', function()
+        local _, info = core.view(stateWith(), NOW, opts())
+        eq(info.factionFast, false)
+    end)
+
+    -- Stats and cooldowns ----------------------------------------
+    test('stat text and tooltip', function()
+        local _, vars = title(stateWith())
+        eq(vars.EnergyText, '120/150')
+        eq(vars.EnergyTooltip, '120 / 150#CRLF#Full in 30m')
+        eq(vars.HappyText, '5,025/5,025')
+        eq(vars.HappyTooltip, '5,025 / 5,025')
+    end)
+    test('cooldown ready says READY', function()
+        local s = stateWith(function(u) u.cooldowns.drug = 0 end)
+        local _, vars = title(s)
+        eq(vars.DrugTime, 'READY')
+        eq(vars.DrugTooltip, 'Drug: Ready')
+        eq(vars.DrugValColor, themes.palette('Dark').drugReady)
+    end)
+    test('cooldown running keeps the text color', function()
+        local _, vars = title(stateWith())
+        eq(vars.DrugTime, '02:45:10')
+        eq(vars.DrugValColor, 'TEXT')
+    end)
+
+    -- Themes ----------------------------------------------------
+    test('MonoWhite is monochrome everywhere', function()
+        local s = stateWith(function(u)
+            u.energy.current = u.energy.maximum
+            u.nerve.current = u.nerve.maximum
+            u.cooldowns = { drug = 0, medical = 0, booster = 0 }
+            u.notifications = { messages = 1, events = 1 }
+        end)
+        local _, vars = title(s, 0, opts('MonoWhite'))
+        local white = '255,255,255,255'
+        for _, key in ipairs({ 'EnergyStatusColor', 'NerveStatusColor', 'DrugStatusColor', 'BoostStatusColor',
+                'MedStatusColor', 'MessagesColor', 'EventsCircleColor', 'StatusTitleColor' }) do
+            eq(vars[key], white)
+        end
+    end)
+    test('theme names normalize', function()
+        eq(themes.normalize('MonoWhite'), 'monowhite')
+        eq(themes.normalize('Mono'), 'mono')
+        eq(themes.normalize('LIGHT'), 'light')
+        eq(themes.normalize(nil), 'dark')
+        eq(themes.normalize('nonsense'), 'dark')
+    end)
+    test('every palette defines every color', function()
+        for name, palette in pairs(themes.palettes) do
+            for key in pairs(themes.palettes.dark) do
+                if palette[key] == nil then error(name .. ' misses ' .. key) end
+            end
+        end
+    end)
+    test('every surface defines every variable', function()
+        for name, surface in pairs(themes.surfaces) do
+            for key in pairs(themes.surfaces.Dark) do
+                if surface[key] == nil then error(name .. ' misses ' .. key) end
+            end
+        end
+    end)
+
+    -- Notifications ----------------------------------------------
+    local function eventsAt(s, offset)
+        local _, info = core.view(s, NOW + offset, opts())
+        return info
+    end
+    test('no notifications on the first view', function()
+        local s = stateWith(function(u) u.cooldowns.drug = 0 end)
+        eq(#eventsAt(s, 0).events, 0)
+    end)
+    test('cooldown end notifies once', function()
+        local s = stateWith(function(u) u.cooldowns.drug = 10 end)
+        eq(#eventsAt(s, 0).events, 0)
+        eq(eventsAt(s, 11).events[1], 'Drug cooldown is over')
+        eq(#eventsAt(s, 12).events, 0)
+    end)
+    test('landing notifies and schedules a resync', function()
+        local s = stateWith(function(u)
+            u.travel = { destination = 'China', time_left = 10, timestamp = NOW + 10, departed = NOW - 990 }
+        end)
+        eventsAt(s, 0)
+        local info = eventsAt(s, 11)
+        eq(info.events[1], 'Landed in China')
+        eq(info.forceSync, false)
+        eq(eventsAt(s, 14).forceSync, true)
+        eq(eventsAt(s, 15).forceSync, false)
+    end)
+    test('coming home has its own message', function()
+        local s = stateWith(function(u)
+            u.travel = { destination = 'Torn', time_left = 10, timestamp = NOW + 10, departed = NOW - 990 }
+        end)
+        eventsAt(s, 0)
+        eq(eventsAt(s, 11).events[1], 'Back in Torn City')
+    end)
+
+    -- Popup -----------------------------------------------------
+    test('popup view reads the real JSON key order', function()
+        local vars = core.popupView(fixture('user.json'), NOW + 5)
+        eq(vars.PopupName, 'Test_Player (Lv. 42)')
+        eq(vars.PopupStatus, 'Status: Okay')
+        eq(vars.PopupEnergy, '120 / 150')
+        eq(vars.PopupNerve, '30 / 45')
+        eq(vars.PopupNotice, 'Local cache, no API calls. Updated 5s ago.')
+    end)
+    test('popup view survives missing sections', function()
+        local vars = core.popupView({}, NOW)
+        eq(vars.PopupName, '? (Lv. ?)')
+        eq(vars.PopupEnergy, '0 / 0')
+    end)
+
+    return passed, failures
+end
+
+-- Standalone run: "lua Test/Unit/tests.lua" from the repository root.
+if arg then
+    local paths = { lua = '@Resources/Lua/', fixtures = 'Test/fixtures/' }
+    local passed, failures = run(paths, print)
+    print(passed .. ' passed, ' .. #failures .. ' failed')
+    os.exit(#failures == 0 and 0 or 1)
+end
+
+return run

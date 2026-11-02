@@ -1,0 +1,19 @@
+{
+  "wars": {
+    "ranked": {
+      "war_id": 1,
+      "start": 1799990000,
+      "end": null,
+      "target": 20000,
+      "winner": null,
+      "factions": [
+        { "id": 1000, "name": "Test Faction", "score": 15200, "chain": 40 },
+        { "id": 2000, "name": "Enemy Faction", "score": 13400, "chain": 12 }
+      ]
+    },
+    "raids": [],
+    "territory": []
+  },
+  "pacts": [],
+  "chain": { "id": 1, "current": 120, "max": 250, "timeout": 200, "modifier": 1.5, "cooldown": 0, "start": 1799990000, "end": 0 }
+}

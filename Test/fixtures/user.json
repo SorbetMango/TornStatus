@@ -1,0 +1,15 @@
+{
+  "server_time": 1800000000,
+  "name": "Test_Player",
+  "level": 42,
+  "money_onhand": 145250000,
+  "faction": { "faction_id": 1000, "faction_name": "Test Faction" },
+  "energy": { "current": 120, "maximum": 150, "fulltime": 1800 },
+  "nerve": { "current": 30, "maximum": 45, "fulltime": 900 },
+  "life": { "current": 3000, "maximum": 4000, "fulltime": 600 },
+  "happy": { "current": 5025, "maximum": 5025, "fulltime": 0 },
+  "travel": { "destination": "Torn", "timestamp": 0, "departed": 0, "time_left": 0 },
+  "cooldowns": { "drug": 9910, "medical": 3600, "booster": 40000 },
+  "notifications": { "messages": 0, "events": 0 },
+  "status": { "description": "Okay", "state": "Okay", "until": 0 }
+}
