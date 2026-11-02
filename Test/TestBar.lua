@@ -99,6 +99,8 @@ function Initialize()
         palette = themes.palette(SKIN:GetVariable('ThemeMode')),
         text = SKIN:GetVariable('TextWhite'),
         compact = SKIN:GetVariable('CompactTitle') == '1',
+        hideTrail = SKIN:GetVariable('ShowTravelTrail') == '0',
+        hidePlane = SKIN:GetVariable('ShowBarPlane') == '0',
     }
     Rebuild()
 end

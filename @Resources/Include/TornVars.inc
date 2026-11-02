@@ -17,7 +17,6 @@ TravelPct=0
 TravelIsReturning=0
 TravelColor=#ColorHappy#
 TravelTooltip=Travel
-TravelTrailHeight=4
 TrailColorStart=255,255,255,0
 TrailColorEnd=255,255,255,255
 SyncIconColor=#TextMuted#

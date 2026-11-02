@@ -12,7 +12,8 @@ A lightweight desktop status bar suite for [Torn City](https://www.torn.com/) pl
 ## ✨ Features
 
 - **Vitals**: Energy, Nerve, Life and Happy with status colors and "full in" tooltips. The Small bar shows Energy and Nerve as icons with tooltips.
-- **Travel tracker**: contrail and direction-aware airplane, remaining time and ETA.
+- **Travel tracker**: direction-aware airplane, optional contrail, remaining time and ETA.
+- **Plane widget**: only the airplane, always on top of other windows and letting clicks through. It reads the cache of a running bar, so it makes no API calls. Move it with Rainmeter's Manage window. Rainmeter keeps a window on one Z level, so this can't be a part of the bar itself.
 - **Hospital & Jail**: countdown with a progress bar.
 - **Cooldowns**: Booster, Medical and Drug timers, showing `READY` when available.
 - **Ranked war**: countdown, live score and the opponent's name in the tooltip.
@@ -21,6 +22,7 @@ A lightweight desktop status bar suite for [Torn City](https://www.torn.com/) pl
 - **Bars for every screen**:
   - **Auto**: fits the width of the monitor it sits on.
   - **Medium** (1920px), **Large** (3840px) and **Small** (510px, icons only, war and chain in the title tooltip).
+  - **Plane only**: fits the monitor, enabling it hides the plane on the bars.
 - **UI scaling**: independent 100%–150% scale for each bar.
 - **Four themes**: Dark, Light, Mono Black and Mono White.
 - **Clear problem states**: missing key, API errors and lost connection are shown on the bar instead of silently stale data.
@@ -33,7 +35,7 @@ A lightweight desktop status bar suite for [Torn City](https://www.torn.com/) pl
 
 ```text
 ┌───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│ Okay // TORN CITY  💵 $1,132,775  ⚔ 1,420 vs 980  ⛓ 120/250 02:31   😊 5,025/5,025  ❤ 3,000/4,000  🚀 READY  🏥 READY  💊 02:15:30  ⚡ 150/150  🔥 45/45  ✉ ● ↻ │
+│ Okay // TORN CITY  $1,132,775  ⚔ 1,420 vs 980  ⛓ 120/250 02:31   😊 5,025/5,025  ❤ 3,000/4,000  🚀 READY  🏥 READY  💊 02:15:30  ⚡ 150/150  🔥 45/45  ✉ ● ↻ │
 │ ================================================= ✈                                                                   │
 └───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -93,6 +95,8 @@ TornStatus/
 │   │   ├── BarCommon.inc       # Meters shared by all bars.
 │   │   ├── BarFull.inc         # Full layout: icons, values, Life and Happy.
 │   │   ├── BarSmall.inc        # Compact layout.
+│   │   ├── PlaneRoute.inc      # Geometry of the travel route and the plane shape.
+│   │   ├── PlaneMeter.inc      # Airplane meter, shared with the plane widget.
 │   │   ├── TornAPI.inc         # WebParser measures.
 │   │   ├── TornVars.inc        # Runtime variable defaults.
 │   │   ├── DialogStyles.inc    # Look of the dialog windows.
@@ -102,9 +106,10 @@ TornStatus/
 │       ├── TornThemes.lua      # Every color of every theme.
 │       ├── TornParser.lua      # Status bar script: WebParser, cache, notifications.
 │       ├── TornPopup.lua       # Overview popup script.
+│       ├── TornPlane.lua       # Plane widget script.
 │       ├── TornSettings.lua    # Settings window script.
 │       └── json.lua            # rxi's JSON library.
-├── StatusBar/{Auto,Medium,Large,Small}/  # One small wrapper per bar.
+├── StatusBar/{Auto,Medium,Large,Small,Plane}/  # One small wrapper per bar.
 ├── Popups/{TemplatePopup,Toast}/
 ├── Settings/Settings.ini
 ├── Test/                       # Fixture-driven test bars and unit tests (not packaged).

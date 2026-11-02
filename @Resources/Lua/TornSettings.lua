@@ -49,7 +49,7 @@ local function HighlightCurrent()
         if value == alpha then Highlight('BtnAlpha' .. value) end
     end
 
-    for _, bar in ipairs({ 'Auto', 'Medium', 'Large', 'Small' }) do
+    for _, bar in ipairs({ 'Auto', 'Medium', 'Large', 'Small', 'Plane' }) do
         local scale = tonumber(SKIN:GetVariable('Scale' .. bar))
         for suffix, value in pairs(SCALES) do
             if scale == value then Highlight('BtnScale' .. bar .. suffix) end
@@ -58,6 +58,7 @@ local function HighlightCurrent()
 
     Highlight('BtnToast' .. (SKIN:GetVariable('NotifyToast') == '1' and 'On' or 'Off'))
     Highlight('BtnSound' .. (SKIN:GetVariable('NotifySound') == '1' and 'On' or 'Off'))
+    Highlight('BtnTrail' .. (SKIN:GetVariable('ShowTravelTrail') == '0' and 'Off' or 'On'))
 end
 
 function Update()

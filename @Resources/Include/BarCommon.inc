@@ -5,10 +5,7 @@
 ; ============================================================
 
 [Variables]
-BarX=(Round(20 * #Scale#))
-BarY=(Round(29 * #Scale#))
-BarW=(#Width# - Round(40 * #Scale#))
-BarH=(Max(2, Round(3 * #Scale#)))
+@IncludeRoute=#@#Include\PlaneRoute.inc
 ; Left row: text shares a bottom edge so different sizes keep one baseline.
 ; Emoji use another font with taller lines, so they get meters of their own.
 RowBottom=(Round(22 * #Scale#))
@@ -46,7 +43,7 @@ DynamicVariables=1
 ; --- BORDER & BACKGROUND ---
 [MeterBorder]
 Meter=Shape
-Shape=Rectangle 1,1,(#Width#-2),(Round(43 * #Scale#)),(Round(4 * #Scale#)) | Fill Color #SurfaceCard# | StrokeWidth 1 | Stroke Color #SurfaceBorder#
+Shape=Rectangle 1,1,(#Width#-2),(#BarHeight#-2),(Round(4 * #Scale#)) | Fill Color #SurfaceCard# | StrokeWidth 1 | Stroke Color #SurfaceBorder#
 
 ; --- SYNC ICON ---
 [MeterSyncIcon]
@@ -142,17 +139,10 @@ InlineSetting=Weight | #StatusTitleWeight#
 LeftMouseUpAction=["https://www.torn.com/page.php?sid=travel"]
 ToolTipText=#TravelTooltip#
 
-[MeterCashIcon]
-Meter=String
-MeterStyle=StyleLeftIcon
-FontColor=#CashColor#
-Text=💵
-LeftMouseUpAction=["https://www.torn.com/stockexchange.php"]
-ToolTipText=Go to Stock Market
-
 [MeterCashVal]
 Meter=String
 MeterStyle=StyleLeftText
+X=(Round(15 * #Scale#))R
 FontSize=(Round(#StatusFontSize# * #Scale#))
 FontColor=#CashColor#
 Text=$#CashOnHand#
@@ -201,39 +191,31 @@ ToolTipText=#ChainTooltip#
 [MeterTravelBarBg]
 Meter=Shape
 X=#BarX#
-Y=#BarY#
-Shape=Rectangle 0,0,#BarW#,#BarH# | Fill Color #TravelBarBgColor# | StrokeWidth 0
+Y=(#RouteY# - #TrackH# / 2)
+Shape=Rectangle 0,0,#BarW#,#TrackH# | Fill Color #TravelBarBgColor# | StrokeWidth 0
 Hidden=#HideTravelBg#
 DynamicVariables=1
 
 [MeterTravelBarFill]
 Meter=Shape
-X=(#BarX# + (#TravelIsReturning# = 1 ? (#BarW# - Max(#BarW# * Min(#TravelPct#,100) / 100, 0.1)) : 0))
-Y=#BarY#
-Shape=Rectangle 0,0,(Max(#BarW# * Min(#TravelPct#,100) / 100, 0.1)),#BarH# | Fill Color #TravelColor# | StrokeWidth 0
+X=#BarX#
+Y=(#RouteY# - #TrackH# / 2)
+Shape=Rectangle 0,0,(Max(#BarW# * Min(#TravelPct#,100) / 100, 0.1)),#TrackH# | Fill Color #TravelColor# | StrokeWidth 0
 Hidden=#HideTravel#
 DynamicVariables=1
 
-; --- TRAVEL CONTRAIL ---
+; --- TRAVEL CONTRAIL: ends exactly at the center of the plane ---
 [MeterTravelTrail]
 Meter=Shape
-X=(#BarX# + (#TravelIsReturning# = 1 ? (#BarW# - Max(#BarW# * Min(#TravelPct#,100) / 100, 0.1)) : 0))
-Y=(#BarY# + (#BarH# / 2) - (Round(#TravelTrailHeight# * #Scale#) / 2))
-Shape=Rectangle 0,0,(Max(#BarW# * Min(#TravelPct#,100) / 100, 0.1)),(Round(#TravelTrailHeight# * #Scale#)),(Round(2 * #Scale#)) | Fill LinearGradient TrailGrad | StrokeWidth 0
-TrailGrad=(#TravelIsReturning# = 1 ? 270 : 90) | #TrailColorStart# ; 0.0 | #TrailColorEnd# ; 1.0
+X=(#BarX# + (#TravelIsReturning# = 1 ? (#BarW# - #PlaneW# / 2 - (#BarW# - #PlaneW#) * Min(#TravelPct#,100) / 100) : 0))
+Y=(#RouteY# - #TrackH# / 2)
+Shape=Rectangle 0,0,(#PlaneW# / 2 + (#BarW# - #PlaneW#) * Min(#TravelPct#,100) / 100),#TrackH# | Fill LinearGradient TrailGrad | StrokeWidth 0
+TrailGrad=(#TravelIsReturning# = 1 ? 0 : 180) | #TrailColorStart# ; 0.0 | #TrailColorEnd# ; 1.0
 Hidden=#HideTravelTrail#
 DynamicVariables=1
 ToolTipText=#TravelTooltip#
 LeftMouseUpAction=["https://www.torn.com/page.php?sid=travel"]
 
-; --- TRAVEL AIRPLANE ICON ---
-[MeterTravelIcon]
-Meter=Shape
-X=(#BarX# + (#TravelIsReturning# = 1 ? (#BarW# - (#BarW# * Min(#TravelPct#,100) / 100) + Round(17 * #Scale#)) : ((#BarW# * Min(#TravelPct#,100) / 100) + (Round(13 * #Scale#) - Round(2 * #Scale#)))))
-Y=(#BarY# + (#BarH# / 2) - (#TravelIsReturning# = 1 ? 0 : Round(4 * #Scale# / 1.5)))
-Shape=Path PlanePath | StrokeWidth 0 | Fill Color #TravelColor# | Scale ((#TravelIsReturning# = 1 ? -1 : 1) * #Scale#), #Scale#, 0, 0
-PlanePath=14,0 | LineTo 10,-1.8 | LineTo 3,-2.2 | LineTo 1,-2.5 | LineTo -4,-13 | LineTo -6.5,-13 | LineTo -3.5,-2.5 | LineTo -10,-2 | LineTo -13.5,-7.5 | LineTo -15.5,-7.5 | LineTo -13.5,-1 | LineTo -14.5,0 | LineTo -13.5,1 | LineTo -15.5,7.5 | LineTo -13.5,7.5 | LineTo -10,2 | LineTo -3.5,2.5 | LineTo -6.5,13 | LineTo -4,13 | LineTo 1,2.5 | LineTo 3,2.2 | LineTo 10,1.8 | ClosePath 1
-Hidden=#HideTravelIcon#
-DynamicVariables=1
-ToolTipText=#TravelTooltip#
-LeftMouseUpAction=["https://www.torn.com/page.php?sid=travel"]
+; --- TRAVEL AIRPLANE ICON: the include sits last so the plane covers the trail ---
+[PlaneMeterHost]
+@IncludePlaneMeter=#@#Include\PlaneMeter.inc

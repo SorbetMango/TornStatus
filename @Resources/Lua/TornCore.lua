@@ -293,8 +293,8 @@ local function renderStatus(s, vars, serverNow, elapsed, pal, opts)
         local title = 'To ' .. dest .. '  ' .. timeStr
         if not opts.compact then title = 'Traveling to ' .. dest .. '  ' .. timeStr .. ' (ETA: ' .. eta .. ')' end
         setTitle(vars, title, pal.travel, '700')
-        vars.HideTravelIcon = '0'
-        vars.HideTravelTrail = '0'
+        vars.HideTravelIcon = opts.hidePlane and '1' or '0'
+        vars.HideTravelTrail = opts.hideTrail and '1' or '0'
         vars.TravelPct = math.min(100, math.max(0, ((total - travelLeft) / total) * 100))
         vars.TravelIsReturning = (dest == 'Torn' or dest == 'Torn City') and 1 or 0
         vars.TravelColor = pal.travel
@@ -385,7 +385,7 @@ end
 
 -- ------------------------------------------------------------
 --  Main view: state + clock -> skin variables
---  opts: palette, text (value color), compact, syncWarnAfter, clock
+--  opts: palette, text (value color), compact, hideTrail, hidePlane, syncWarnAfter, clock
 -- ------------------------------------------------------------
 
 function M.view(s, now, opts)
@@ -463,6 +463,27 @@ function M.view(s, now, opts)
     end
 
     return vars, info
+end
+
+-- ------------------------------------------------------------
+--  Plane widget: cached user.json -> skin variables
+-- ------------------------------------------------------------
+
+function M.planeView(data, now, pal)
+    local travel = data.travel or {}
+    local arrival = tonumber(travel.timestamp) or 0
+    local departed = tonumber(travel.departed) or 0
+    local dest = travel.destination
+    if arrival <= now or arrival <= departed then
+        return { HideTravelIcon = '1' }
+    end
+    local total = arrival - departed
+    return {
+        HideTravelIcon = '0',
+        TravelPct = math.min(100, math.max(0, ((total - (arrival - now)) / total) * 100)),
+        TravelIsReturning = (dest == 'Torn' or dest == 'Torn City') and 1 or 0,
+        TravelColor = pal.travel,
+    }
 end
 
 -- ------------------------------------------------------------

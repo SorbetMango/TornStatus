@@ -16,6 +16,11 @@ ScaleAuto=1.0
 ScaleMedium=1.0
 ScaleSmall=1.0
 ScaleLarge=1.0
+ScalePlane=1.0
+
+; Travel: contrail on the bars, plane on the bars (off while the plane widget is used)
+ShowTravelTrail=1
+ShowBarPlane=1
 
 ; Notifications when a timer ends: 1 = on, 0 = off
 NotifyToast=1
