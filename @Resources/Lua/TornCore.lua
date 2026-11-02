@@ -264,6 +264,10 @@ local function compactExtras(vars)
     vars.ChainText = ''
 end
 
+local function travelTooltip(dest, left, eta)
+    return 'Traveling to ' .. dest .. '#CRLF#' .. M.formatHMS(left) .. ' left, ETA ' .. eta
+end
+
 local function titleCase(word)
     return string.upper(string.sub(word, 1, 1)) .. string.lower(string.sub(word, 2))
 end
@@ -301,7 +305,7 @@ local function renderStatus(s, vars, serverNow, elapsed, pal, opts)
         local rgb = string.match(pal.travel, '^(%d+,%d+,%d+)')
         vars.TrailColorStart = rgb .. ',0'
         vars.TrailColorEnd = rgb .. ',255'
-        vars.TravelTooltip = 'Traveling to ' .. dest .. '#CRLF#' .. timeStr .. ' left, ETA ' .. eta
+        vars.TravelTooltip = travelTooltip(dest, travelLeft, eta)
     elseif state == 'HOSPITAL' and stateLeft > 0 then
         local pct = s.maxHospital > 0 and (stateLeft / s.maxHospital) * 100 or 0
         local prefix = opts.compact and '+ Hospital ' or '+ In hospital for '
@@ -473,7 +477,7 @@ function M.planeView(data, now, pal)
     local travel = data.travel or {}
     local arrival = tonumber(travel.timestamp) or 0
     local departed = tonumber(travel.departed) or 0
-    local dest = travel.destination
+    local dest = travel.destination or 'UNKNOWN'
     if arrival <= now or arrival <= departed then
         return { HideTravelIcon = '1' }
     end
@@ -483,6 +487,7 @@ function M.planeView(data, now, pal)
         TravelPct = math.min(100, math.max(0, ((total - (arrival - now)) / total) * 100)),
         TravelIsReturning = (dest == 'Torn' or dest == 'Torn City') and 1 or 0,
         TravelColor = pal.travel,
+        TravelTooltip = travelTooltip(dest, arrival - now, os.date('%H:%M', arrival)),
     }
 end
 
