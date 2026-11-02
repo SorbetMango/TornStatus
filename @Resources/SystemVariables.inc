@@ -1,28 +1,23 @@
 [Variables]
 ; ============================================================
-;  TornStatus — System Variables (SystemVariables.inc)
-;  Wewnetrzne zmienne skina. Ten plik jest ZAWSZE nadpisywany podczas aktualizacji .rmskin.
+;  TornStatus - System Variables (SystemVariables.inc)
+;  Internal skin constants. ALWAYS overwritten by a .rmskin update.
 ; ============================================================
 
-SkinVersion=0.1.0
-UpdateURL=https://raw.githubusercontent.com/YourUsername/TornStatus/main/version.txt
-RepoURL=https://github.com/YourUsername/TornStatus
+SkinVersion=0.2.0
+UpdateURL=https://raw.githubusercontent.com/SorbetMango/TornStatus/main/version.txt
+ReleasesURL=https://github.com/SorbetMango/TornStatus/releases
 
-; Sciezki do pamieci podrecznej (Cache)
-UserCacheFile=#@#Cache\user.json
-FactionCacheFile=#@#Cache\faction.json
+; Written by the status bars, read by the popups. Kept outside the skin folder
+; so frequent writes never hit a cloud-synced Documents directory.
+UserCacheFile=#SETTINGSPATH#TornStatus.user.json
 
-; Stale definicje krojow pisma (Fonty)
-FontMono=JetBrains Mono, Consolas, monospace
-FontDisplay=Space Grotesk, Segoe UI, sans-serif
-FontSans=Geist, Segoe UI, sans-serif
+; FontFace takes exactly one family name, fallback lists are not supported
+FontMono=Consolas
+FontSans=Segoe UI
 
-; Stale definicje kolorow paskow statusu
+; Popup accent colors
 ColorEnergy=124,179,66,255
-ColorEnergyBg=104,159,56,40
 ColorNerve=208,101,66,255
-ColorNerveBg=200,90,50,40
 ColorLife=108,153,214,255
-ColorLifeBg=63,110,181,40
 ColorHappy=209,180,74,255
-ColorHappyBg=192,160,48,40
