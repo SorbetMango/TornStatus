@@ -15,4 +15,6 @@ PlanePath1=#PlanePath1#
 Hidden=#HideTravelIcon#
 DynamicVariables=1
 ToolTipText=#TravelTooltip#
-LeftMouseUpAction=["https://www.torn.com/page.php?sid=travel"]
+MouseOverAction=#PlaneHoverAction#
+LeftMouseDownAction=#PlanePressAction#
+LeftMouseUpAction=#PlaneClickAction#

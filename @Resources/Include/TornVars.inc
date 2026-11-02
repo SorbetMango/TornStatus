@@ -17,6 +17,9 @@ TravelPct=0
 TravelIsReturning=0
 TravelColor=#ColorHappy#
 TravelTooltip=Travel
+PlaneHoverAction=
+PlanePressAction=
+PlaneClickAction=["https://www.torn.com/page.php?sid=travel"]
 TrailColorStart=255,255,255,0
 TrailColorEnd=255,255,255,255
 SyncIconColor=#TextMuted#
