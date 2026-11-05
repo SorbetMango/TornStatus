@@ -46,6 +46,10 @@ local scenarios = {
         SetTravel(user, 'Torn', 4460, 11880)
         SetStatus(user, 'Traveling', 'Returning to Torn from Switzerland')
     end,
+    approach = function(user)
+        SetTravel(user, 'Switzerland', 170, 11880)
+        SetStatus(user, 'Traveling', 'Traveling to Switzerland')
+    end,
     landing = function(user)
         SetStatus(user, 'Traveling', 'Traveling from Torn to China')
     end,
@@ -100,7 +104,6 @@ function Initialize()
         text = SKIN:GetVariable('TextWhite'),
         compact = SKIN:GetVariable('CompactTitle') == '1',
         hideTrail = SKIN:GetVariable('ShowTravelTrail') == '0',
-        hidePlane = SKIN:GetVariable('ShowBarPlane') == '0',
     }
     Rebuild()
 end

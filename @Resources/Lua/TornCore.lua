@@ -18,6 +18,9 @@ local WAR_COUNTDOWN_WINDOW = 259200
 local BOOSTER_CD = 86400
 local MEDICAL_CD = 21600
 local RESYNC_DELAY = 3
+local LANDING_BLINK_WINDOW = 180
+local BLINK_WHITE = '255,255,255,255'
+local BLINK_RED = '239,68,68,255'
 
 M.SYNC_WARN_AFTER = 90
 
@@ -264,6 +267,12 @@ local function compactExtras(vars)
     vars.ChainText = ''
 end
 
+-- Close to landing the plane alternates colors every second to draw attention.
+local function planeColor(left, now, normal)
+    if left > LANDING_BLINK_WINDOW then return normal end
+    return now % 2 == 0 and BLINK_WHITE or BLINK_RED
+end
+
 local function travelTooltip(dest, left, eta)
     return 'Traveling to ' .. dest .. '#CRLF#' .. M.formatHMS(left) .. ' left, ETA ' .. eta
 end
@@ -301,7 +310,7 @@ local function renderStatus(s, vars, serverNow, elapsed, pal, opts)
         vars.HideTravelTrail = opts.hideTrail and '1' or '0'
         vars.TravelPct = math.min(100, math.max(0, ((total - travelLeft) / total) * 100))
         vars.TravelIsReturning = (dest == 'Torn' or dest == 'Torn City') and 1 or 0
-        vars.TravelColor = pal.travel
+        vars.TravelColor = planeColor(travelLeft, serverNow, pal.travel)
         local rgb = string.match(pal.travel, '^(%d+,%d+,%d+)')
         vars.TrailColorStart = rgb .. ',0'
         vars.TrailColorEnd = rgb .. ',255'
@@ -486,7 +495,7 @@ function M.planeView(data, now, pal)
         HideTravelIcon = '0',
         TravelPct = math.min(100, math.max(0, ((total - (arrival - now)) / total) * 100)),
         TravelIsReturning = (dest == 'Torn' or dest == 'Torn City') and 1 or 0,
-        TravelColor = pal.travel,
+        TravelColor = planeColor(arrival - now, now, pal.travel),
         TravelTooltip = travelTooltip(dest, arrival - now, os.date('%H:%M', arrival)),
     }
 end
