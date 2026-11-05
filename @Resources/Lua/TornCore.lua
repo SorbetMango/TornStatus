@@ -404,7 +404,7 @@ end
 function M.view(s, now, opts)
     local pal = opts.palette
     local vars = {}
-    local info = { events = {}, forceSync = false, factionFast = false }
+    local info = { events = {}, forceSync = false, factionFast = false, approach = false }
 
     if not s.user then
         hideProgress(vars)
@@ -468,6 +468,9 @@ function M.view(s, now, opts)
     renderCooldown(vars, 'Med', 'Medical', medLeft, pal.medReady, pal.medMid, MEDICAL_CD / 2, pal.idle, text)
 
     timers.drug, timers.booster, timers.medical = drugLeft, boostLeft, medLeft
+    -- True once per flight, on the view that crosses into the landing window.
+    local prevTravel = s.prevTimers and s.prevTimers.travel or 0
+    info.approach = prevTravel > LANDING_BLINK_WINDOW and timers.travel > 0 and timers.travel <= LANDING_BLINK_WINDOW
     info.events = detectEvents(s, timers, now, dest)
 
     if s.resyncAt and now >= s.resyncAt then

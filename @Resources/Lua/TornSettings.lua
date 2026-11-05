@@ -59,6 +59,7 @@ local function HighlightCurrent()
     Highlight('BtnToast' .. (SKIN:GetVariable('NotifyToast') == '1' and 'On' or 'Off'))
     Highlight('BtnSound' .. (SKIN:GetVariable('NotifySound') == '1' and 'On' or 'Off'))
     Highlight('BtnTrail' .. (SKIN:GetVariable('ShowTravelTrail') == '0' and 'Off' or 'On'))
+    Highlight('BtnCaptain' .. (SKIN:GetVariable('NotifyCaptain') == '0' and 'Off' or 'On'))
 end
 
 function Update()

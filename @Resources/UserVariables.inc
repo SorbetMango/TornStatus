@@ -26,6 +26,9 @@ ShowBarPlane=1
 NotifyToast=1
 NotifySound=0
 
+; Captain's announcement three minutes before landing: 1 = on, 0 = off
+NotifyCaptain=1
+
 ; Active theme: Dark | Light | Mono | MonoWhite
 ThemeMode=Dark
 

@@ -9,7 +9,7 @@ local userMeasure, factionMeasure
 local state, opts
 local lastUserJson, lastFactionJson = '', ''
 local lastFactionPoll = 0
-local notifyToast, notifySound = false, false
+local notifyToast, notifySound, notifyCaptain = false, false, false
 local toastConfig = 'TornStatus\\Popups\\Toast'
 local pendingToast
 local sent = {}
@@ -43,6 +43,7 @@ function Initialize()
     }
     notifyToast = SKIN:GetVariable('NotifyToast') == '1'
     notifySound = SKIN:GetVariable('NotifySound') == '1'
+    notifyCaptain = SKIN:GetVariable('NotifyCaptain') ~= '0'
 
     local key = SKIN:GetVariable('APIKey') or ''
     if not string.find(key, '%S') then
@@ -117,6 +118,9 @@ function Update()
     local vars, info = core.view(state, now, opts)
     for var, val in pairs(vars) do Send(var, val) end
     Notify(info.events)
+    if info.approach and notifyCaptain then
+        SKIN:Bang('[Play "' .. SKIN:GetVariable('@') .. 'Sounds\\captain.wav"]')
+    end
 
     if info.forceSync then
         SKIN:Bang('!CommandMeasure', 'MeasureTornAPI', 'Update')

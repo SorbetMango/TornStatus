@@ -47,7 +47,8 @@ local scenarios = {
         SetStatus(user, 'Traveling', 'Returning to Torn from Switzerland')
     end,
     approach = function(user)
-        SetTravel(user, 'Switzerland', 170, 11880)
+        -- Eight seconds before the landing window opens: blink and captain follow shortly.
+        SetTravel(user, 'Switzerland', 188, 11880)
         SetStatus(user, 'Traveling', 'Traveling to Switzerland')
     end,
     landing = function(user)
@@ -122,9 +123,12 @@ function Toggle(name)
 end
 
 function Update()
-    local vars = core.view(state, os.time(), opts)
+    local vars, info = core.view(state, os.time(), opts)
     for var, val in pairs(vars) do
         SKIN:Bang('!SetVariable', var, tostring(val))
+    end
+    if info.approach and SKIN:GetVariable('NotifyCaptain') ~= '0' then
+        SKIN:Bang('[Play "' .. SKIN:GetVariable('@') .. 'Sounds\\captain.wav"]')
     end
     return 0
 end
