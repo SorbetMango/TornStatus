@@ -20,6 +20,10 @@ local MEDICAL_CD = 21600
 local RESYNC_DELAY = 3
 local LANDING_BLINK_WINDOW = 180
 local CAPTAIN_WINDOW = 60
+-- Drugs can't be used before the cooldown hits zero, so the icon only starts
+-- glowing (halfway) for the last hour and glows fully once it is ready.
+-- Booster and medical can be used while cooling down: they glow from half way.
+local DRUG_MID_BELOW = 3600
 local BLINK_WHITE = '255,255,255,255'
 local BLINK_RED = '239,68,68,255'
 
@@ -464,7 +468,7 @@ function M.view(s, now, opts)
     local boostLeft = secondsLeft(u.cooldowns.booster, elapsed)
     local medLeft = secondsLeft(u.cooldowns.medical, elapsed)
     local boostMax = boostLeft > BOOSTER_CD and BOOSTER_CD * 2 or BOOSTER_CD
-    renderCooldown(vars, 'Drug', 'Drug', drugLeft, pal.drugReady, nil, 0, pal.idle, text)
+    renderCooldown(vars, 'Drug', 'Drug', drugLeft, pal.drugReady, pal.drugMid, DRUG_MID_BELOW, pal.idle, text)
     renderCooldown(vars, 'Boost', 'Booster', boostLeft, pal.boostReady, pal.boostMid, boostMax / 2, pal.idle, text)
     renderCooldown(vars, 'Med', 'Medical', medLeft, pal.medReady, pal.medMid, MEDICAL_CD / 2, pal.idle, text)
 
