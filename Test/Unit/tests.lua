@@ -160,9 +160,9 @@ local function run(paths, log)
         travel.timestamp = NOW + 181
         eq(core.planeView({ travel = travel }, NOW, pal).TravelColor, pal.travel)
     end)
-    test('captain announcement fires once when the landing window opens', function()
+    test('captain announcement fires once, one minute before landing', function()
         local s = stateWith(function(u)
-            u.travel = { destination = 'China', time_left = 200, timestamp = NOW + 200, departed = NOW - 500 }
+            u.travel = { destination = 'China', time_left = 80, timestamp = NOW + 80, departed = NOW - 500 }
         end)
         local function approach(offset)
             local _, info = core.view(s, NOW + offset, opts())
@@ -176,7 +176,7 @@ local function run(paths, log)
     end)
     test('no announcement when the bar starts inside the window or for short flights', function()
         local s = stateWith(function(u)
-            u.travel = { destination = 'China', time_left = 100, timestamp = NOW + 100, departed = NOW - 500 }
+            u.travel = { destination = 'China', time_left = 50, timestamp = NOW + 50, departed = NOW - 500 }
         end)
         local _, first = core.view(s, NOW, opts())
         local _, second = core.view(s, NOW + 1, opts())

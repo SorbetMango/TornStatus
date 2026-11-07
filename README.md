@@ -12,7 +12,7 @@ A lightweight desktop status bar suite for [Torn City](https://www.torn.com/) pl
 ## ✨ Features
 
 - **Vitals**: Energy, Nerve, Life and Happy with status colors and "full in" tooltips. The Small bar shows Energy and Nerve as icons with tooltips.
-- **Travel tracker**: direction-aware airplane, optional contrail, remaining time and ETA. For the last three minutes of a flight the plane blinks white and red and the pilot announces the landing (`@Resources\Sounds\captain.wav`, switchable in Settings).
+- **Travel tracker**: direction-aware airplane, optional contrail, remaining time and ETA. For the last three minutes of a flight the plane blinks white and red, and one minute before landing the pilot announces it (`@Resources\Sounds\captain.wav`, switchable in Settings).
 - **Plane widget**: only the airplane, always on top of other windows. Hovering over it shows the time left, and after a moment it lets clicks through to whatever is underneath. It reads the cache of a running bar, so it makes no API calls. Move it with Rainmeter's Manage window. Rainmeter keeps a window on one Z level, so this can't be a part of the bar itself.
 - **Hospital & Jail**: countdown with a progress bar.
 - **Cooldowns**: Booster, Medical and Drug timers, showing `READY` when available.

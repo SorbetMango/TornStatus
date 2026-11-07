@@ -47,8 +47,8 @@ local scenarios = {
         SetStatus(user, 'Traveling', 'Returning to Torn from Switzerland')
     end,
     approach = function(user)
-        -- Eight seconds before the landing window opens: blink and captain follow shortly.
-        SetTravel(user, 'Switzerland', 188, 11880)
+        -- Already blinking, eight seconds before the captain's announcement.
+        SetTravel(user, 'Switzerland', 68, 11880)
         SetStatus(user, 'Traveling', 'Traveling to Switzerland')
     end,
     landing = function(user)

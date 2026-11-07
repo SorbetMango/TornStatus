@@ -19,6 +19,7 @@ local BOOSTER_CD = 86400
 local MEDICAL_CD = 21600
 local RESYNC_DELAY = 3
 local LANDING_BLINK_WINDOW = 180
+local CAPTAIN_WINDOW = 60
 local BLINK_WHITE = '255,255,255,255'
 local BLINK_RED = '239,68,68,255'
 
@@ -468,9 +469,9 @@ function M.view(s, now, opts)
     renderCooldown(vars, 'Med', 'Medical', medLeft, pal.medReady, pal.medMid, MEDICAL_CD / 2, pal.idle, text)
 
     timers.drug, timers.booster, timers.medical = drugLeft, boostLeft, medLeft
-    -- True once per flight, on the view that crosses into the landing window.
+    -- True once per flight, on the view that crosses into the captain's window.
     local prevTravel = s.prevTimers and s.prevTimers.travel or 0
-    info.approach = prevTravel > LANDING_BLINK_WINDOW and timers.travel > 0 and timers.travel <= LANDING_BLINK_WINDOW
+    info.approach = prevTravel > CAPTAIN_WINDOW and timers.travel > 0 and timers.travel <= CAPTAIN_WINDOW
     info.events = detectEvents(s, timers, now, dest)
 
     if s.resyncAt and now >= s.resyncAt then
