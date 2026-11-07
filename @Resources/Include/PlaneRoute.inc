@@ -7,7 +7,7 @@
 [Variables]
 BarX=(Round(20 * #Scale#))
 BarW=(#Width# - Round(40 * #Scale#))
-RouteY=(Round(26 * #Scale#))
+RouteY=(Round(21 * #Scale#))
 TrackH=(2 * Max(1, Round(1.25 * #Scale#)))
 PlaneH=(2 * Round(9 * #Scale#))
 PlaneW=(Round(#PlaneH# * 29.5 / 26))

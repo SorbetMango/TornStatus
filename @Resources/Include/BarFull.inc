@@ -18,7 +18,7 @@ XHappy=725
 @IncludeCommon=#@#Include\BarCommon.inc
 
 [StyleValue]
-Y=(Round(8 * #Scale#))
+Y=(Round(3 * #Scale#))
 StringAlign=Left
 FontFace=#FontMono#
 FontSize=(Round(8.5 * #Scale#))

@@ -8,11 +8,11 @@
 @IncludeRoute=#@#Include\PlaneRoute.inc
 ; Left row: text shares a bottom edge so different sizes keep one baseline.
 ; Emoji use another font with taller lines, so they get meters of their own.
-RowBottom=(Round(22 * #Scale#))
-RowMiddle=(Round(15 * #Scale#))
+RowBottom=(Round(17 * #Scale#))
+RowMiddle=(Round(10 * #Scale#))
 
 [StyleIcon]
-Y=(Round(7 * #Scale#))
+Y=(Round(2 * #Scale#))
 StringAlign=Center
 FontFace=Segoe UI Emoji
 FontSize=(Round(9 * #Scale#))
@@ -59,7 +59,7 @@ ToolTipText=#SyncTooltip#
 [MeterEventsIcon]
 Meter=Shape
 X=(#Width# - Round(#XEvents# * #Scale#))
-Y=(Round(9 * #Scale#))
+Y=(Round(4 * #Scale#))
 W=(Round(13 * #Scale#))
 H=(Round(13 * #Scale#))
 Shape=Ellipse (6.5 * #Scale#),(6.5 * #Scale#),(6.5 * #Scale#) | Fill Color #EventsCircleColor# | StrokeWidth 0
@@ -83,7 +83,7 @@ ToolTipText=#MessagesTooltip#
 Meter=String
 MeterStyle=StyleIcon
 X=(#Width# - Round(#XNerve# * #Scale#))
-Y=(Round(8 * #Scale#))
+Y=(Round(3 * #Scale#))
 FontSize=(Round(7.5 * #Scale#))
 FontColor=#NerveStatusColor#
 Text=🔥
