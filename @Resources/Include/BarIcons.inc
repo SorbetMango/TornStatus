@@ -1,10 +1,9 @@
 ; ============================================================
-;  TornStatus - compact layout (BarSmall.inc)
-;  Icons only: values are available in the tooltips.
+;  TornStatus - icon layout (BarIcons.inc)
+;  Icons only, used by every bar: values are available in the tooltips.
 ; ============================================================
 
 [Variables]
-CompactTitle=1
 XSync=15
 XEvents=44
 XMessages=61

@@ -4,7 +4,7 @@
 --  so what is tested here is the code users actually run. No API calls.
 --  Keep this file ASCII: Rainmeter reads non-BOM scripts as ANSI.
 -- ============================================================
-local json, core, themes
+local json, core, themes, links, linkOpts
 local state, opts, base, baseFaction
 local toggles = {}
 local scenario = 'showcase'
@@ -98,6 +98,8 @@ function Initialize()
     json = dofile(lua .. 'json.lua')
     themes = dofile(lua .. 'TornThemes.lua')
     core = dofile(lua .. 'TornCore.lua')
+    links = dofile(lua .. 'TornLinks.lua')
+    linkOpts = links.options(function(name) return SKIN:GetVariable(name) end)
     base = ReadJson('user.json')
     baseFaction = ReadJson('faction.json')
     opts = {
@@ -107,6 +109,10 @@ function Initialize()
         hideTrail = SKIN:GetVariable('ShowTravelTrail') == '0',
     }
     Rebuild()
+end
+
+function Open(key)
+    SKIN:Bang(links.command(key, linkOpts))
 end
 
 function Scenario(name)

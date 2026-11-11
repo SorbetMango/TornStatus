@@ -11,7 +11,7 @@ A lightweight desktop status bar suite for [Torn City](https://www.torn.com/) pl
 
 ## ✨ Features
 
-- **Vitals**: Energy, Nerve, Life and Happy with status colors and "full in" tooltips. The Small bar shows Energy and Nerve as icons with tooltips.
+- **Vitals**: Energy and Nerve with status colors and "full in" tooltips, shown as icons. Every bar shows icons only, the values are in the tooltips.
 - **Travel tracker**: direction-aware airplane, optional contrail, remaining time and ETA. For the last three minutes of a flight the plane blinks white and red, and one minute before landing the pilot announces it (`@Resources\Sounds\captain.wav`, switchable in Settings).
 - **Plane widget**: only the airplane, always on top of other windows. Hovering over it shows the time left, and after a moment it lets clicks through to whatever is underneath. It reads the cache of a running bar, so it makes no API calls. Move it with Rainmeter's Manage window. Rainmeter keeps a window on one Z level, so this can't be a part of the bar itself.
 - **Hospital & Jail**: countdown with a progress bar.
@@ -21,7 +21,7 @@ A lightweight desktop status bar suite for [Torn City](https://www.torn.com/) pl
 - **Notifications**: optional toast and sound when you land, leave hospital or jail, or a cooldown ends. Unread message and event indicators link straight to Torn.
 - **Bars for every screen**:
   - **Auto**: fits the width of the monitor it sits on.
-  - **Medium** (1920px), **Large** (3840px) and **Small** (510px, icons only, war and chain in the title tooltip).
+  - **Medium** (1920px), **Large** (3840px) and **Small** (510px). The Small bar also shortens the title and moves war and chain into its tooltip.
   - **Plane only**: fits the monitor, enabling it hides the plane on the bars.
 - **UI scaling**: independent 100%–150% scale for each bar.
 - **Four themes**: Dark, Light, Mono Black and Mono White.
@@ -83,6 +83,15 @@ A lightweight desktop status bar suite for [Torn City](https://www.torn.com/) pl
 
 ---
 
+## 🪟 Open Links in a Chrome App
+
+Torn can be installed as a Chrome app (Chrome menu ➔ Cast, save and share ➔ Install page as app), which gives it a window without tabs. To open the links of the bars in that window instead of your default browser:
+
+1. Open the app's shortcut properties (Start menu ➔ *Chrome Apps*) and copy the id after `--app-id=` from the target.
+2. Put it in `@Resources\UserVariables.inc`: `TornAppId=<the id>`, then refresh the skin.
+
+Leave `TornAppId` empty to keep using the default browser. Two more optional variables: `TornAppProfile` (default `Default`, the Chrome profile the app is installed in) and `TornAppExe` (path to `chrome_proxy.exe`, found automatically). Chrome opens a new app window for every click, so close the ones you no longer need.
+
 ## 🏗️ Architecture & Development
 
 ```text
@@ -93,8 +102,7 @@ TornStatus/
 │   ├── Include/
 │   │   ├── BarBase.inc         # Window options, variables and API measures of a real bar.
 │   │   ├── BarCommon.inc       # Meters shared by all bars.
-│   │   ├── BarFull.inc         # Full layout: icons, values, Life and Happy.
-│   │   ├── BarSmall.inc        # Compact layout.
+│   │   ├── BarIcons.inc        # Icon layout shared by every bar.
 │   │   ├── PlaneRoute.inc      # Geometry of the travel route and the plane shape.
 │   │   ├── PlaneMeter.inc      # Airplane meter, shared with the plane widget.
 │   │   ├── TornAPI.inc         # WebParser measures.
@@ -107,6 +115,7 @@ TornStatus/
 │       ├── TornParser.lua      # Status bar script: WebParser, cache, notifications.
 │       ├── TornPopup.lua       # Overview popup script.
 │       ├── TornPlane.lua       # Plane widget script.
+│       ├── TornLinks.lua       # Links to Torn pages, in the browser or a Chrome app.
 │       ├── TornSettings.lua    # Settings window script.
 │       └── json.lua            # rxi's JSON library.
 ├── StatusBar/{Auto,Medium,Large,Small,Plane}/  # One small wrapper per bar.
@@ -128,7 +137,7 @@ To change the file's defaults, run the same command with `--no-skip-worktree`, m
 
 ### File encodings
 Rainmeter reads Unicode only from UTF-16 LE files, so:
-- `.ini` files and `BarCommon.inc`/`BarFull.inc` are UTF-16 LE. Git stores them as UTF-8 (see `.gitattributes`), so diffs stay readable.
+- `.ini` files and `BarCommon.inc` are UTF-16 LE. Git stores them as UTF-8 (see `.gitattributes`), so diffs stay readable.
 - Every other `.inc` and all `.lua` files must stay pure ASCII. In Lua, use Rainmeter character references like `'[\\x2694]'`.
 
 ### Testing

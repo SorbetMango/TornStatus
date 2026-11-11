@@ -5,6 +5,8 @@
 ; ============================================================
 
 CompactTitle=0
+; Script measure that opens links: the bar script, or the mock in the test bars
+LinkMeasure=MeasureLuaParser
 StatusTitleText=Connecting to Torn...
 StatusTitleColor=#TextDim#
 StatusTitleWeight=400
@@ -19,7 +21,7 @@ TravelColor=#ColorHappy#
 TravelTooltip=Travel
 PlaneHoverAction=
 PlanePressAction=
-PlaneClickAction=["https://www.torn.com/page.php?sid=travel"]
+PlaneClickAction=[!CommandMeasure #LinkMeasure# "Open('travel')"]
 TrailColorStart=255,255,255,0
 TrailColorEnd=255,255,255,255
 SyncIconColor=#TextMuted#
@@ -34,8 +36,6 @@ ChainTooltip=
 ChainColor=#TextDim#
 EnergyStatusColor=180,180,180,100
 NerveStatusColor=180,180,180,100
-LifeStatusColor=180,180,180,100
-HappyStatusColor=180,180,180,100
 DrugStatusColor=180,180,180,100
 MedStatusColor=180,180,180,100
 BoostStatusColor=180,180,180,100
@@ -49,16 +49,12 @@ MessagesColor=180,180,180,100
 MessagesTooltip=Messages: None
 EnergyTooltip=
 NerveTooltip=
-LifeTooltip=
-HappyTooltip=
 DrugTooltip=
 MedTooltip=
 BoostTooltip=
-DrugLink=https://www.torn.com/item.php
+DrugLink=item
 EnergyText=0/0
 NerveText=0/0
-LifeText=0/0
-HappyText=0/0
 DrugTime=--:--:--
 MedTime=--:--:--
 BoostTime=--:--:--

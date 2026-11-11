@@ -5,7 +5,6 @@
 # so they diff as text and the working copy stays what Rainmeter expects.
 *.ini text eol=crlf working-tree-encoding=UTF-16LE-BOM
 @Resources/Include/BarCommon.inc text eol=crlf working-tree-encoding=UTF-16LE-BOM
-@Resources/Include/BarFull.inc text eol=crlf working-tree-encoding=UTF-16LE-BOM
 
 # Everything else Rainmeter loads stays pure ASCII
 *.inc text eol=crlf

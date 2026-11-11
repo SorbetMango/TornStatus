@@ -19,6 +19,7 @@ OnRefreshAction=[!ActivateConfig "TornStatus\TestController" "TestController.ini
 @IncludeUserVars=#@#UserVariables.inc
 @IncludeSysVars=#@#SystemVariables.inc
 @IncludeRuntimeVars=#@#Include\TornVars.inc
+LinkMeasure=MeasureMock
 
 [MeasureMock]
 Measure=Script

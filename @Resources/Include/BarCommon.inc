@@ -1,6 +1,6 @@
 ; ============================================================
 ;  TornStatus - meters shared by all bars (BarCommon.inc)
-;  Needs Width, Scale and the X* layout variables from BarFull/BarSmall.
+;  Needs Width, Scale and the X* layout variables from BarIcons.
 ;  UTF-16 LE: this file contains emoji.
 ; ============================================================
 
@@ -66,7 +66,7 @@ Shape=Ellipse (6.5 * #Scale#),(6.5 * #Scale#),(6.5 * #Scale#) | Fill Color #Even
 Shape2=Rectangle (5.75 * #Scale#),(2.2 * #Scale#),(1.5 * #Scale#),(5 * #Scale#),(0.75 * #Scale#) | Fill Color #EventsExclColor# | StrokeWidth 0
 Shape3=Ellipse (6.5 * #Scale#),(9.5 * #Scale#),(0.85 * #Scale#) | Fill Color #EventsExclColor# | StrokeWidth 0
 DynamicVariables=1
-LeftMouseUpAction=["https://www.torn.com/events.php"]
+LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('events')"]
 ToolTipText=#EventsTooltip#
 
 [MeterMessages]
@@ -75,7 +75,7 @@ MeterStyle=StyleIcon
 X=(#Width# - Round(#XMessages# * #Scale#))
 FontColor=#MessagesColor#
 Text=✉
-LeftMouseUpAction=["https://www.torn.com/messages.php"]
+LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('messages')"]
 ToolTipText=#MessagesTooltip#
 
 ; --- STATS (NERVE & ENERGY) ---
@@ -88,7 +88,7 @@ FontSize=(Round(7.5 * #Scale#))
 FontColor=#NerveStatusColor#
 Text=🔥
 ToolTipText=#NerveTooltip#
-LeftMouseUpAction=["https://www.torn.com/crimes.php"]
+LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('crimes')"]
 
 [MeterStatusEnergyIcon]
 Meter=String
@@ -97,7 +97,7 @@ X=(#Width# - Round(#XEnergy# * #Scale#))
 FontColor=#EnergyStatusColor#
 Text=⚡
 ToolTipText=#EnergyTooltip#
-LeftMouseUpAction=["https://www.torn.com/gym.php"]
+LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('gym')"]
 
 ; --- COOLDOWNS (DRUG, MEDICAL, BOOSTER) ---
 [MeterStatusDrugIcon]
@@ -107,7 +107,7 @@ X=(#Width# - Round(#XDrug# * #Scale#))
 FontColor=#DrugStatusColor#
 Text=💊
 ToolTipText=#DrugTooltip#
-LeftMouseUpAction=["#DrugLink#"]
+LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('#DrugLink#')"]
 
 [MeterStatusMedIcon]
 Meter=String
@@ -116,7 +116,7 @@ X=(#Width# - Round(#XMed# * #Scale#))
 FontColor=#MedStatusColor#
 Text=🏥
 ToolTipText=#MedTooltip#
-LeftMouseUpAction=["https://www.torn.com/item.php"]
+LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('item')"]
 
 [MeterStatusBoostIcon]
 Meter=String
@@ -125,7 +125,7 @@ X=(#Width# - Round(#XBoost# * #Scale#))
 FontColor=#BoostStatusColor#
 Text=🚀
 ToolTipText=#BoostTooltip#
-LeftMouseUpAction=["https://www.torn.com/factions.php?step=your#/tab=armory"]
+LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('armory')"]
 
 ; --- STATUS TITLE, CASH, WAR, CHAIN (flow left to right) ---
 [MeterStatusTitle]
@@ -136,7 +136,7 @@ FontSize=(Round(#StatusFontSize# * #Scale#))
 FontColor=#StatusTitleColor#
 Text=#StatusTitleText#
 InlineSetting=Weight | #StatusTitleWeight#
-LeftMouseUpAction=["https://www.torn.com/page.php?sid=travel"]
+LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('travel')"]
 ToolTipText=#TravelTooltip#
 
 [MeterCashVal]
@@ -146,7 +146,7 @@ X=(Round(15 * #Scale#))R
 FontSize=(Round(#StatusFontSize# * #Scale#))
 FontColor=#CashColor#
 Text=$#CashOnHand#
-LeftMouseUpAction=["https://www.torn.com/stockexchange.php"]
+LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('stocks')"]
 ToolTipText=Go to Stock Market
 
 [MeterRWIcon]
@@ -154,7 +154,7 @@ Meter=String
 MeterStyle=StyleLeftIcon
 FontColor=#TextDim#
 Text=#RwIcon#
-LeftMouseUpAction=["https://www.torn.com/factions.php?step=your#/war/rank"]
+LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('war')"]
 ToolTipText=#RwTooltip#
 
 [MeterRWText]
@@ -167,7 +167,7 @@ InlineSetting2=Color | #RwEnemyColor#
 InlinePattern2=([\d,]+)(?= vs)
 InlineSetting3=Color | #RwOurColor#
 InlinePattern3=(?<=vs )([\d,]+)
-LeftMouseUpAction=["https://www.torn.com/factions.php?step=your#/war/rank"]
+LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('war')"]
 ToolTipText=#RwTooltip#
 
 [MeterChainIcon]
@@ -175,7 +175,7 @@ Meter=String
 MeterStyle=StyleLeftIcon
 FontColor=#ChainColor#
 Text=#ChainIcon#
-LeftMouseUpAction=["https://www.torn.com/factions.php?step=your#/war/chain"]
+LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('chain')"]
 ToolTipText=#ChainTooltip#
 
 [MeterChainText]
@@ -184,7 +184,7 @@ MeterStyle=StyleLeftText
 FontSize=(Round(8 * #Scale#))
 FontColor=#ChainColor#
 Text=#ChainText#
-LeftMouseUpAction=["https://www.torn.com/factions.php?step=your#/war/chain"]
+LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('chain')"]
 ToolTipText=#ChainTooltip#
 
 ; --- HOSPITAL / JAIL PROGRESS BAR ---
@@ -214,7 +214,7 @@ TrailGrad=(#TravelIsReturning# = 1 ? 0 : 180) | #TrailColorStart# ; 0.0 | #Trail
 Hidden=#HideTravelTrail#
 DynamicVariables=1
 ToolTipText=#TravelTooltip#
-LeftMouseUpAction=["https://www.torn.com/page.php?sid=travel"]
+LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('travel')"]
 
 ; --- TRAVEL AIRPLANE ICON: the include sits last so the plane covers the trail ---
 [PlaneMeterHost]

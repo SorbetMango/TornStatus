@@ -29,6 +29,10 @@ NotifySound=0
 ; Captain's announcement three minutes before landing: 1 = on, 0 = off
 NotifyCaptain=1
 
+; Open Torn links in an installed Chrome app instead of the default browser.
+; Copy the id from the app's shortcut (--app-id=...). Leave empty for the default browser.
+TornAppId=
+
 ; Active theme: Dark | Light | Mono | MonoWhite
 ThemeMode=Dark
 

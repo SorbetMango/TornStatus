@@ -11,8 +11,9 @@ local M = {}
 local ICON_WAR = '[\\x2694]'
 local ICON_CHAIN = '[\\x26D3]'
 
-local LINK_ITEMS = 'https://www.torn.com/item.php'
-local LINK_ARMORY = 'https://www.torn.com/factions.php?step=your#/tab=armory'
+-- Keys of TornLinks.pages
+local LINK_ITEMS = 'item'
+local LINK_ARMORY = 'armory'
 
 local WAR_COUNTDOWN_WINDOW = 259200
 local BOOSTER_CD = 86400
@@ -98,8 +99,6 @@ function M.applyUser(s, data, now)
         serverTime = tonumber(data.server_time) or 0,
         energy = data.energy or {},
         nerve = data.nerve or {},
-        happy = data.happy or {},
-        life = data.life or {},
         travel = data.travel or {},
         cooldowns = data.cooldowns or {},
         notifications = data.notifications or {},
@@ -458,8 +457,6 @@ function M.view(s, now, opts)
 
     renderStat(vars, 'Energy', u.energy, elapsed, pal.energyFull, pal.energyMid, pal.idle)
     renderStat(vars, 'Nerve', u.nerve, elapsed, pal.nerveFull, pal.nerveMid, pal.idle)
-    renderStat(vars, 'Life', u.life, elapsed, pal.lifeFull, pal.lifeMid, pal.idle)
-    renderStat(vars, 'Happy', u.happy, elapsed, pal.happyFull, pal.happyMid, pal.idle)
 
     renderNotifications(vars, u.notifications, pal)
 

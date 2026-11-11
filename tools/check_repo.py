@@ -8,7 +8,7 @@ import re
 import subprocess
 import sys
 
-UTF16_INC = {"@Resources/Include/BarCommon.inc", "@Resources/Include/BarFull.inc"}
+UTF16_INC = {"@Resources/Include/BarCommon.inc"}
 MOJIBAKE = re.compile("â€|â†|Ă—|đź|Ã—")
 SKIN_TEXT = (".ini", ".inc", ".lua")
 errors = []

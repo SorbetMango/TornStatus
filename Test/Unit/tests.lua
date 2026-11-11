@@ -9,6 +9,7 @@ local function run(paths, log)
     local json = dofile(paths.lua .. 'json.lua')
     local core = dofile(paths.lua .. 'TornCore.lua')
     local themes = dofile(paths.lua .. 'TornThemes.lua')
+    local links = dofile(paths.lua .. 'TornLinks.lua')
 
     local passed, failures = 0, {}
     local NOW = 1800000000
@@ -331,7 +332,7 @@ local function run(paths, log)
         core.applyFaction(s, { wars = { ranked = nil } }, NOW)
         local _, vars = title(s)
         eq(vars.RwText, '')
-        eq(vars.DrugLink, 'https://www.torn.com/item.php')
+        eq(vars.DrugLink, 'item')
     end)
     test('finished war is hidden', function()
         local s = stateWith()
@@ -372,8 +373,6 @@ local function run(paths, log)
         local _, vars = title(stateWith())
         eq(vars.EnergyText, '120/150')
         eq(vars.EnergyTooltip, '120 / 150#CRLF#Full in 30m')
-        eq(vars.HappyText, '5,025/5,025')
-        eq(vars.HappyTooltip, '5,025 / 5,025')
     end)
     test('cooldown ready says READY', function()
         local s = stateWith(function(u) u.cooldowns.drug = 0 end)
@@ -523,6 +522,36 @@ local function run(paths, log)
         local vars = core.popupView({}, NOW)
         eq(vars.PopupName, '? (Lv. ?)')
         eq(vars.PopupEnergy, '0 / 0')
+    end)
+
+    -- Links -----------------------------------------------------
+    test('links open in the default browser without an app id', function()
+        eq(links.command('gym', { appId = '' }), '["https://www.torn.com/gym.php"]')
+        eq(links.command('gym', {}), '["https://www.torn.com/gym.php"]')
+        eq(links.command('gym', { appId = '   ' }), '["https://www.torn.com/gym.php"]')
+    end)
+    test('links open in the Chrome app when an id is set', function()
+        local command = links.command('events', { appId = 'abc123', exe = 'C:\\chrome_proxy.exe' })
+        eq(command, '["C:\\chrome_proxy.exe" --profile-directory=Default --app-id=abc123'
+            .. ' --app-launch-url-for-shortcuts-menu-item=https://www.torn.com/events.php]')
+    end)
+    test('links keep page fragments and accept a profile and plain paths', function()
+        eq(links.url('armory'), 'https://www.torn.com/factions.php?step=your#/tab=armory')
+        eq(links.url('robots.txt'), 'https://www.torn.com/robots.txt')
+        local command = links.command('travel', { appId = 'x', exe = 'e.exe', profile = 'Profile 1' })
+        eq(string.find(command, '"--profile-directory=Profile 1" --app-id=x', 1, true) ~= nil, true)
+    end)
+    test('the Chrome proxy is searched in the user profile first', function()
+        local env = function(name) return ({ LOCALAPPDATA = 'C:\\L', PROGRAMFILES = 'C:\\P' })[name] end
+        local both = function() return true end
+        local onlyProgramFiles = function(path) return string.sub(path, 1, 4) == 'C:\\P' end
+        eq(links.findExe(both, env), 'C:\\L\\Google\\Chrome\\Application\\chrome_proxy.exe')
+        eq(links.findExe(onlyProgramFiles, env), 'C:\\P\\Google\\Chrome\\Application\\chrome_proxy.exe')
+        eq(links.findExe(function() return false end, env), nil)
+    end)
+    test('links fall back to the browser when Chrome cannot be found', function()
+        local opts = { appId = 'abc', exists = function() return false end, env = function() return nil end }
+        eq(links.command('gym', opts), '["https://www.torn.com/gym.php"]')
     end)
 
     return passed, failures
