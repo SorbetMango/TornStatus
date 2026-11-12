@@ -22,6 +22,9 @@ ScalePlane=1.0
 ShowTravelTrail=1
 ShowBarPlane=1
 
+; Plane widget: 1 = drag it up and down (it has no click-through then)
+PlaneMove=0
+
 ; Plane look: a folder name in @Resources\Images (classic | torn)
 PlaneStyle=torn
 
