@@ -13,7 +13,8 @@ A lightweight desktop status bar suite for [Torn City](https://www.torn.com/) pl
 
 - **Vitals**: Energy and Nerve with status colors and "full in" tooltips, shown as icons. Every bar shows icons only, the values are in the tooltips.
 - **Travel tracker**: direction-aware airplane, optional contrail, remaining time and ETA. For the last three minutes of a flight the plane blinks white and red, and one minute before landing the pilot announces it (`@Resources\Sounds\captain.wav`, switchable in Settings).
-- **Plane widget**: only the airplane, always on top of other windows. Hovering over it shows the time left, and after a moment it lets clicks through to whatever is underneath. It reads the cache of a running bar, so it makes no API calls. Move it with Rainmeter's Manage window. Rainmeter keeps a window on one Z level, so this can't be a part of the bar itself.
+- **Plane look**: pick the plane in Settings (Classic or Torn, the one from Torn's travel page). To add a look, such as a Christmas sleigh, make a folder in `@Resources\Images` with `plane_0.png` (flying out, facing right), `plane_1.png` (flying back, facing left) and `style.inc` containing `PlaneAspect=(width / height)`, then set `PlaneStyle` in `UserVariables.inc` and add a button in Settings. White artwork is tinted with the theme color and the landing blink.
+- **Plane widget**: only the airplane, always on top of other windows. Hovering over it shows the time left, and after a moment it lets clicks through to whatever is underneath. It reads the cache of a running bar, so it makes no API calls. To move it, turn on **Move plane** in Settings and drag it up or down (the position is remembered), then turn it off again to get the click-through back. Rainmeter keeps a window on one Z level, so this can't be a part of the bar itself.
 - **Hospital & Jail**: countdown with a progress bar.
 - **Cooldowns**: Booster, Medical and Drug timers, showing `READY` when available.
 - **Ranked war**: countdown, live score and the opponent's name in the tooltip.
@@ -104,7 +105,7 @@ TornStatus/
 │   │   ├── BarCommon.inc       # Meters shared by all bars.
 │   │   ├── BarIcons.inc        # Icon layout shared by every bar.
 │   │   ├── PlaneRoute.inc      # Geometry of the travel route and the plane shape.
-│   │   ├── PlaneMeter.inc      # Airplane meter, shared with the plane widget.
+│   │   ├── PlaneMeter.inc      # Airplane meter, shared with the plane widget (images in @Resources\Images).
 │   │   ├── TornAPI.inc         # WebParser measures.
 │   │   ├── TornVars.inc        # Runtime variable defaults.
 │   │   ├── DialogStyles.inc    # Look of the dialog windows.

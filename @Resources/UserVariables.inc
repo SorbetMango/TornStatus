@@ -22,6 +22,9 @@ ScalePlane=1.0
 ShowTravelTrail=1
 ShowBarPlane=1
 
+; Plane look: a folder name in @Resources\Images (classic | torn)
+PlaneStyle=torn
+
 ; Notifications when a timer ends: 1 = on, 0 = off
 NotifyToast=1
 NotifySound=0

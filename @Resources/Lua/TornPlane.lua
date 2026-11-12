@@ -8,6 +8,8 @@ local palette
 local data
 local nextRead = 0
 local READ_INTERVAL = 5
+local moveMode = false
+local lockedX
 
 function Initialize()
     local lua = SKIN:GetVariable('@') .. 'Lua\\'
@@ -15,6 +17,14 @@ function Initialize()
     core = dofile(lua .. 'TornCore.lua')
     themes = dofile(lua .. 'TornThemes.lua')
     palette = themes.palette(SKIN:GetVariable('ThemeMode'))
+
+    -- Move mode: a Rainmeter window with mouse actions can't be dragged, so drop them.
+    moveMode = SKIN:GetVariable('PlaneMove') == '1'
+    if moveMode then
+        SKIN:Bang('!SetVariable', 'PlaneHoverAction', '')
+        SKIN:Bang('!SetVariable', 'PlanePressAction', '')
+        lockedX = tonumber(SKIN:GetX())
+    end
 end
 
 local function ReadCache()
@@ -28,6 +38,12 @@ local function ReadCache()
 end
 
 function Update()
+    -- Only up and down: a drop on another monitor goes back to the original column.
+    if moveMode and lockedX then
+        local x = tonumber(SKIN:GetX())
+        if x and x ~= lockedX then SKIN:Bang('!Move', tostring(lockedX), tostring(SKIN:GetY())) end
+    end
+
     local now = os.time()
     if now >= nextRead then
         nextRead = now + READ_INTERVAL

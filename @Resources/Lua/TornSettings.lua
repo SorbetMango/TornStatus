@@ -24,6 +24,10 @@ function SetOption(key, value)
     SKIN:Bang('!RefreshGroup', 'TornStatus')
 end
 
+function TogglePlaneMove()
+    SetOption('PlaneMove', SKIN:GetVariable('PlaneMove') == '1' and '0' or '1')
+end
+
 function ApplyTheme(name)
     local surface = themes.surfaces[name]
     if not surface then return end
@@ -55,6 +59,11 @@ local function HighlightCurrent()
             if scale == value then Highlight('BtnScale' .. bar .. suffix) end
         end
     end
+
+    local style = SKIN:GetVariable('PlaneStyle')
+    Highlight('BtnPlaneStyle' .. (style == 'classic' and 'Classic' or 'Torn'))
+
+    if SKIN:GetVariable('PlaneMove') == '1' then Highlight('BtnPlaneMove') end
 
     Highlight('BtnToast' .. (SKIN:GetVariable('NotifyToast') == '1' and 'On' or 'Off'))
     Highlight('BtnSound' .. (SKIN:GetVariable('NotifySound') == '1' and 'On' or 'Off'))
