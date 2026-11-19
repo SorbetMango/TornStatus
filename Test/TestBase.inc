@@ -16,6 +16,7 @@ ContextAction2=[!DeactivateConfig]
 OnRefreshAction=[!ActivateConfig "TornStatus\TestController" "TestController.ini"]
 
 [Variables]
+PlaneUp=0
 @IncludeUserVars=#@#UserVariables.inc
 @IncludeSysVars=#@#SystemVariables.inc
 @IncludeRuntimeVars=#@#Include\TornVars.inc

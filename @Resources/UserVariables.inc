@@ -25,6 +25,9 @@ ShowBarPlane=1
 ; Plane widget: 1 = drag it up and down (it has no click-through then)
 PlaneMove=0
 
+; Plane above the text, for a bar on the bottom edge of the screen: 1 = up, 0 = down
+PlaneUp=0
+
 ; Plane look: a folder name in @Resources\Images (classic | torn)
 PlaneStyle=torn
 

@@ -1,0 +1,361 @@
+# TornStatus — architecture and data guide
+
+A reference for anyone (human or agent) who needs to know where things live, how the
+skin works and exactly what it takes from the Torn API. It is written so that the same
+data and logic can be rebuilt in another host, for example a panel module in a different
+desktop app. Everything here is checked against the code at the time of writing; when in
+doubt, the files named in each section are the source of truth.
+
+---
+
+## 1. What the project is
+
+TornStatus is a [Rainmeter](https://www.rainmeter.net/) skin for Windows that shows a Torn
+City player's live status on the desktop: energy, nerve, travel, hospital/jail, cooldowns,
+cash, ranked war, faction chain, unread messages/events. Every element links to the
+matching Torn page.
+
+It runs as several Rainmeter "configs" (windows):
+
+| Config | File | What it is |
+| :--- | :--- | :--- |
+| Status bars | `StatusBar/{Auto,Medium,Large,Small}/*.ini` | The main bar. The only windows that call the API. |
+| Plane widget | `StatusBar/Plane/StatusBarPlane.ini` | Only the travel plane, always on top. Reads the cache. |
+| Overview popup | `Popups/TemplatePopup/TemplatePopup.ini` | Name, level, status, energy/nerve/life/happy. Reads the cache. |
+| Toast | `Popups/Toast/Toast.ini` | Short notification window, opened by the bar script. |
+| Settings | `Settings/Settings.ini` | API key, widgets, theme, scale, notifications, plane look. Checks GitHub for updates. |
+| Test bars / Test Studio | `Test/`, `TestController/` | Fixture-driven bars and unit tests. Not packaged. |
+
+---
+
+## 2. Repository map
+
+```text
+TornStatus/
+├── @Resources/
+│   ├── UserVariables.inc       # User preferences + API key. Preserved by .rmskin updates.
+│   ├── SystemVariables.inc     # Version, update URL, fonts, cache file path.
+│   ├── Images/<style>/         # Plane looks: plane_0.png (out), plane_1.png (back), style.inc
+│   ├── Sounds/captain.wav      # Pilot announcement before landing
+│   ├── Include/
+│   │   ├── BarBase.inc         # [Rainmeter] options + includes of every real bar
+│   │   ├── TornAPI.inc         # The two WebParser measures (the API calls) + script measure
+│   │   ├── TornVars.inc        # Default values of every runtime variable
+│   │   ├── BarIcons.inc        # X positions of the right-hand icons
+│   │   ├── BarCommon.inc       # All meters of the bar (UTF-16 LE)
+│   │   ├── PlaneRoute.inc      # Route geometry, plane size, plane style include
+│   │   ├── PlaneMeter.inc      # The plane meter (shared by bars and the plane widget)
+│   │   ├── DialogStyles.inc    # Look of Settings
+│   │   └── Updater.inc         # Version check (Settings only)
+│   └── Lua/
+│       ├── TornCore.lua        # ALL logic. Pure Lua 5.1, no Rainmeter access. Start here.
+│       ├── TornParser.lua      # Bar script: reads WebParser, writes cache, sets variables
+│       ├── TornThemes.lua      # Every color of every theme
+│       ├── TornLinks.lua       # Torn page URLs and how they are opened
+│       ├── TornPlane.lua       # Plane widget script
+│       ├── TornPopup.lua       # Overview popup script
+│       ├── TornSettings.lua    # Settings window script
+│       └── json.lua            # rxi/json.lua
+├── StatusBar/…, Popups/…, Settings/   # Thin .ini wrappers (UTF-16 LE)
+├── Test/fixtures/{user,faction}.json  # Sample API responses
+├── Test/Unit/tests.lua                # Unit tests for TornCore/TornLinks/TornThemes
+├── tools/check_repo.py, build_rmskin.py
+└── .github/workflows/ci.yml           # luacheck, unit tests, repo rules, package, release
+```
+
+How a bar is assembled, for example `StatusBarAuto.ini`:
+
+```text
+StatusBarAuto.ini
+ └─ BarBase.inc ─ UserVariables.inc, SystemVariables.inc, TornVars.inc, TornAPI.inc
+ └─ BarIcons.inc ─ BarCommon.inc ─ PlaneRoute.inc ─ Images/<PlaneStyle>/style.inc
+                                └─ PlaneMeter.inc
+```
+
+With `PlaneUp=1`, `BarCommon.inc` sets `TextY` (every text/icon meter moves down by it) and `BarPlaneUp=1`, which makes `PlaneRoute.inc` put the route at the top and make the bar taller.
+
+A bar wrapper only sets `Scale`, `Width` and, for the Small bar, `CompactTitle=1`.
+
+---
+
+## 3. Runtime flow
+
+```text
+ api.torn.com ──HTTPS──> WebParser measures (TornAPI.inc)
+                              │ raw JSON string
+                              ▼
+                     TornParser.lua  (every 1 s, Update=1000)
+                       ├─ json.decode
+                       ├─ TornCore.applyUser / applyFaction  -> state table
+                       ├─ write raw user JSON to the cache file
+                       ├─ TornCore.view(state, now, opts)    -> { variable = value }, info
+                       ├─ !SetVariable for changed values only
+                       ├─ toast / sound / captain announcement from info
+                       └─ force refreshes from info
+                              │
+                              ▼
+                    Meters in BarCommon.inc read #Variables# (DynamicVariables=1)
+
+ cache file ──read──> TornPlane.lua (every 5 s)  -> TornCore.planeView
+            ──read──> TornPopup.lua (every few s) -> TornCore.popupView
+```
+
+Key design rule: **TornCore.lua never touches Rainmeter.** API data goes in, a flat table
+of display strings/colors comes out. That is what makes it unit-testable and is the part to
+port (or reuse as is, if the target host runs Lua) for another front end.
+
+---
+
+## 4. Torn API usage
+
+### 4.1 Requests
+
+Both requests are defined in `@Resources/Include/TornAPI.inc`. The whole response body is
+captured as one string (`RegExp=(?siU)^(.*)$`) and parsed in Lua.
+
+| Measure | URL | Default interval |
+| :--- | :--- | :--- |
+| `MeasureTornAPI` | `https://api.torn.com/user/?selections=bars,travel,cooldowns,profile,money,notifications&comment=TornStatus&key=<APIKey>` (API **v1**) | 30 s |
+| `MeasureFactionAPI` | `https://api.torn.com/v2/faction/?selections=wars,chain&comment=TornStatus&key=<APIKey>` (API **v2**) | 300 s |
+
+- **Key**: `APIKey` in `UserVariables.inc`. It needs **Limited** access, because the
+  `money` selection is not available to Public/Minimal keys. If the key is empty, the
+  script disables both measures and the bar says "No API key".
+- `comment=TornStatus` labels the calls in the player's API log.
+- Extra refreshes:
+  - Clicking `↻` on the bar fetches the user data immediately.
+  - 3 s after travel, hospital or jail ends, the user data is fetched again (`RESYNC_DELAY`),
+    so the bar shows the new state quickly.
+  - While a ranked war is live or a chain is running, the faction data is fetched every
+    60 s instead of 300 s (`FACTION_FAST_INTERVAL` in `TornParser.lua`).
+- Worst case is about 3 calls per minute per running bar, well within Torn's limit of
+  100 calls per minute per key. Several bars running at once each make their own calls.
+- The plane widget, the popup and the toast never call the API.
+- The Settings window separately fetches `version.txt` from GitHub once an hour
+  (`Updater.inc`) to show "Update available".
+
+### 4.2 User response: fields that are used
+
+Sample: `Test/fixtures/user.json`. Read in `TornCore.applyUser`, `planeView` and
+`popupView`.
+
+| Field | Selection | Used for |
+| :--- | :--- | :--- |
+| `server_time` | (always) | Server clock; all countdowns are anchored to it |
+| `energy.current`, `.maximum`, `.fulltime` | bars | Energy icon color and tooltip ("Full in …") |
+| `nerve.current`, `.maximum`, `.fulltime` | bars | Nerve icon color and tooltip |
+| `life.current`, `.maximum` | bars | Popup only |
+| `happy.current`, `.maximum` | bars | Popup only |
+| `travel.destination` | travel | Title, direction of the plane (`Torn`/`Torn City` = flying home) |
+| `travel.timestamp` | travel | Arrival time (unix) |
+| `travel.departed` | travel | Departure time; `timestamp - departed` = total flight time |
+| `travel.time_left` | travel | Seconds to landing at fetch time |
+| `cooldowns.drug`, `.booster`, `.medical` | cooldowns | Seconds left on each cooldown |
+| `status.state` | profile | `Okay`, `Traveling`, `Hospital`, `Jail`, `Abroad`, … |
+| `status.description` | profile | e.g. `In Mexico`, used in the title when not okay/traveling |
+| `status.until` | profile | Unix time hospital/jail ends |
+| `faction.faction_id` | profile | Which side of a ranked war is ours |
+| `name`, `level` | profile | Popup only |
+| `money_onhand` | money | Cash shown on the bar |
+| `notifications.messages`, `.events` | notifications | Unread counts for the ✉ and events icons |
+| `error.code`, `error.error` | (on failure) | Shown as `API ERROR: <text>` |
+
+### 4.3 Faction response (v2): fields that are used
+
+Sample: `Test/fixtures/faction.json`. Read in `TornCore.applyFaction`.
+
+| Field | Used for |
+| :--- | :--- |
+| `wars.ranked.start` | War start (unix). Countdown is shown when it is under 3 days away |
+| `wars.ranked.end` | `0`/`null` or in the future = war still on |
+| `wars.ranked.factions[].id` / `.name` / `.score` | Our score vs. the enemy's, enemy name |
+| `chain.current`, `chain.max` | Chain length and next bonus target |
+| `chain.timeout` | Seconds until the chain breaks, at fetch time |
+| `error` | Logged only. A player without a faction still gets a working bar |
+
+### 4.4 Time handling (important when porting)
+
+The API is polled every 30 s, but the bar ticks every second. Between fetches every
+countdown is computed locally:
+
+```text
+elapsed   = now - fetchTime                  (local clock, seconds since last good fetch)
+serverNow = server_time + elapsed
+left      = max(0, value_at_fetch - elapsed) (travel.time_left, fulltime, cooldowns)
+stateLeft = max(0, status.until - serverNow) (hospital / jail)
+chainLeft = max(0, chain.timeout - (now - factionFetchTime))
+```
+
+- Travel progress: `pct = (total - left) / total * 100` with `total = timestamp - departed`.
+- Hospital/jail progress has no total in the API, so the longest `stateLeft` seen since
+  entering that state is remembered and used as 100 %.
+- If the last good fetch is older than 90 s (`SYNC_WARN_AFTER`), the `↻` icon turns red
+  with "Sync warning". A connection error or API error does the same with its own text.
+
+---
+
+## 5. What is shown and the rules behind it
+
+All of this lives in `TornCore.view` and its helpers.
+
+**Title (left side)**, by priority:
+1. No user data yet: `No API key…`, `API ERROR: …`, `Offline - retrying...` or `Connecting to Torn...`.
+2. Traveling with time left: `Traveling to <dest>  HH:MM:SS (ETA: HH:MM)` + progress bar and
+   plane. Small bar: `To <dest>  HH:MM:SS`.
+3. Hospital: `+ In hospital for HH:MM:SS` + red countdown bar.
+4. Jail: `In jail for HH:MM:SS` + countdown bar.
+5. Timer ran out but the API still says so: `Landing...`, `Leaving hospital...`, `Leaving jail...`.
+6. Otherwise `Okay // TORN CITY`, or `<State> // <PLACE>` (e.g. `Abroad // MEXICO`).
+7. An API error after data was received keeps the old values but replaces the title.
+
+**Right-hand icons** (all icons only; values are in tooltips):
+
+| Icon | Variable prefix | Color rule |
+| :--- | :--- | :--- |
+| ⚡ Energy | `Energy*` | full color at max, dimmer above half, idle grey otherwise |
+| 🔥 Nerve | `Nerve*` | same as energy |
+| 💊 Drug | `Drug*` | ready = full, last hour = half, otherwise idle |
+| 🏥 Medical | `Med*` | ready = full, under half of 6 h = half |
+| 🚀 Booster | `Boost*` | ready = full, under half of the cooldown = half (cooldown taken as 24 h, or 48 h when more than 24 h is left) |
+| ✉ Messages | `Messages*` | highlighted when unread > 0 |
+| Events (circle with `!`, drawn as shapes) | `Events*` | highlighted when unread > 0 |
+| ↻ Sync | `Sync*` | grey when fresh, red on stale data/errors; click = refresh |
+
+**Middle**: cash `$1,234,567`; ranked war `⚔ <their score> vs <our score>` (or the
+countdown to its start); chain `⛓ current/max time-left`, red in the last minute. On the
+Small bar the war and chain text move into the title tooltip.
+
+**Travel plane**: moves along the bar from left to right when flying out and from right to
+left when flying home. In the last 3 minutes it blinks white/red every second. At 60 s
+before landing `captain.wav` is played once (if `NotifyCaptain=1`).
+
+**Notifications** (`detectEvents`): when a timer goes from > 0 to 0, an event is raised:
+`Landed in <place>` / `Back in Torn City`, `Out of hospital`, `Out of jail`,
+`Drug/Medical/Booster cooldown is over`. They open the toast (`NotifyToast`, closes itself after about 8 s; several events are joined with ` / `) and play
+`%WINDIR%\Media\notify.wav` (`NotifySound`).
+
+### 5.1 Runtime variables (output of `TornCore.view`)
+
+Defaults are in `TornVars.inc`. Colors are `R,G,B,A` strings; `#CRLF#` is a line break in
+tooltips.
+
+| Group | Variables |
+| :--- | :--- |
+| Title | `StatusTitleText`, `StatusTitleColor`, `StatusTitleWeight`, `StatusFontSize` |
+| Travel / progress | `HideTravel`, `HideTravelBg`, `HideTravelIcon`, `HideTravelTrail`, `TravelPct`, `TravelIsReturning`, `TravelColor`, `TravelTooltip`, `TrailColorStart`, `TrailColorEnd` |
+| Sync | `SyncIconColor`, `SyncTooltip` |
+| Cash | `CashOnHand` |
+| War | `RwIcon`, `RwText`, `RwTooltip`, `DrugLink` |
+| Chain | `ChainIcon`, `ChainText`, `ChainTooltip`, `ChainColor` |
+| Energy / Nerve | `EnergyText`, `EnergyStatusColor`, `EnergyTooltip`, same with `Nerve` |
+| Cooldowns | `DrugTime`, `DrugStatusColor`, `DrugValColor`, `DrugTooltip`, same with `Med`, `Boost` |
+| Unread | `MessagesColor`, `MessagesTooltip`, `EventsCircleColor`, `EventsExclColor`, `EventsTooltip` |
+
+The second return value of `view` is `info = { events, forceSync, factionFast, approach }`.
+
+---
+
+## 6. Links
+
+`TornLinks.lua` maps keys to pages under `https://www.torn.com/`:
+
+| Key | Page | Clicked from |
+| :--- | :--- | :--- |
+| `travel` | `page.php?sid=travel` | Title, plane, progress bar |
+| `stocks` | `stockexchange.php` | Cash |
+| `war` | `factions.php?step=your#/war/rank` | War icon/text |
+| `chain` | `factions.php?step=your#/war/chain` | Chain icon/text |
+| `gym` | `gym.php` | Energy |
+| `crimes` | `crimes.php` | Nerve |
+| `item` | `item.php` | Medical; Drug outside of wars |
+| `armory` | `factions.php?step=your#/tab=armory` | Booster; Drug during or right before a war |
+| `messages` | `messages.php` | ✉ |
+| `events` | `events.php` | Events icon |
+
+Pages open in the default browser, or in an installed Chrome app when `TornAppId` is set
+(`chrome_proxy.exe --app-id=… --app-launch-url-for-shortcuts-menu-item=<url>`).
+
+---
+
+## 7. Local cache (reuse without extra API calls)
+
+After every new, valid user response the bar writes the **raw JSON** of that response to
+
+```text
+%APPDATA%\Rainmeter\TornStatus.user.json      (#SETTINGSPATH#TornStatus.user.json)
+```
+
+- It has exactly the shape of section 4.2 (`Test/fixtures/user.json`).
+- It is rewritten at most every 30 s, plus on forced refreshes. Readers must tolerate a
+  half-written file: parse in a try/catch and keep the previous data on failure.
+- Freshness: compare `server_time` with the current time.
+- The faction data is **not** cached.
+- It contains personal data (cash, status), so it must not be shared.
+
+Another program on the same PC (for example a panel in a different app) can read this file
+instead of calling the API itself, as long as one TornStatus bar is running. To work
+without Rainmeter, call the endpoints from section 4.1 directly.
+
+---
+
+## 8. Configuration (`@Resources/UserVariables.inc`)
+
+| Variable | Meaning |
+| :--- | :--- |
+| `APIKey` | Torn API key (Limited). Stays empty in git |
+| `BgAlpha` | Background opacity 0–255 |
+| `ScaleAuto`, `ScaleMedium`, `ScaleSmall`, `ScaleLarge`, `ScalePlane` | Per-window UI scale (1.0–1.5) |
+| `ShowTravelTrail`, `ShowBarPlane` | Contrail and plane on the bars |
+| `PlaneMove` | 1 = plane widget can be dragged (no click-through) |
+| `PlaneUp` | 1 = plane above the text (bar on the bottom edge), 0 = below. Bars only, the plane widget ignores it |
+| `PlaneStyle` | Folder in `@Resources/Images` (`classic`, `torn`) |
+| `NotifyToast`, `NotifySound`, `NotifyCaptain` | Notification switches |
+| `TornAppId` (+ optional `TornAppProfile`, `TornAppExe`) | Open links in a Chrome app |
+| `ThemeMode` | `Dark`, `Light`, `Mono`, `MonoWhite` |
+| `BgColor` … `RwOurColor` | Theme surface colors, written by Settings from `TornThemes.surfaces` |
+
+Status colors (energy, travel, cooldowns, …) are not in this file: they come from
+`TornThemes.palettes` and are applied by `TornCore`.
+
+---
+
+## 9. Conventions and pitfalls
+
+- **Encodings**: `.ini` files and `BarCommon.inc` are UTF-16 LE (Rainmeter needs that for
+  emoji); git stores them as UTF-8 via `.gitattributes`. Every other `.inc` and all `.lua`
+  files must be pure ASCII. In Lua, write characters as Rainmeter references, e.g. `'[\\x2694]'`.
+- **Lua 5.1**: Rainmeter's Lua is 5.1. Keep `TornCore`, `TornLinks`, `TornThemes` free of
+  `SKIN` so they run under plain `lua`.
+- **API key safety**: `UserVariables.inc` is committed with an empty key and marked
+  `--skip-worktree` locally. `tools/check_repo.py` and CI refuse a staged key, and
+  `build_rmskin.py` packs from `HEAD` only.
+- **Only send changed variables**: `!SetVariable` is costly, `TornParser.Send` skips
+  unchanged values.
+- **Version**: keep `version.txt` and `SkinVersion` in `SystemVariables.inc` in sync.
+
+## 10. Testing
+
+| What | How |
+| :--- | :--- |
+| Unit tests | `lua Test/Unit/tests.lua` (Lua 5.1), or load `TornStatus\Test\Unit` in Rainmeter |
+| Visual scenarios | Load `TornStatus\Test`: Test Studio feeds fixtures through the real `TornCore` |
+| Lint | `luacheck "@Resources/Lua" Test` |
+| Repository rules | `python tools/check_repo.py` |
+| Package | `python tools/build_rmskin.py` → `dist/*.rmskin` |
+
+---
+
+## 11. Porting checklist (building the same panel elsewhere)
+
+1. **Data**: either read the cache file (section 7) or call the two endpoints (4.1) with a
+   Limited key, user every ~30 s, faction every 5 min (1 min during war/chain).
+2. **Clock**: store `fetchTime` with each response and count down locally every second (4.4).
+3. **Logic**: port `TornCore.lua`: `applyUser`, `applyFaction`, `view`. It is about 500
+   lines of plain Lua with no dependencies; the unit tests in `Test/Unit/tests.lua` describe
+   its expected behavior and can be translated as acceptance tests.
+4. **Colors**: copy the palettes from `TornThemes.lua`.
+5. **Links**: copy the table in section 6.
+6. **Events**: compare timers between ticks to raise "landed / out of hospital / cooldown
+   over" notifications, and refresh the data 3 s after travel/hospital/jail ends.
+7. **Errors**: handle missing key, `error` objects in the JSON, connection failures and
+   stale data (> 90 s) visibly instead of showing old numbers silently.

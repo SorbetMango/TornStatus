@@ -14,6 +14,7 @@ A lightweight desktop status bar suite for [Torn City](https://www.torn.com/) pl
 - **Vitals**: Energy and Nerve with status colors and "full in" tooltips, shown as icons. Every bar shows icons only, the values are in the tooltips.
 - **Travel tracker**: direction-aware airplane, optional contrail, remaining time and ETA. For the last three minutes of a flight the plane blinks white and red, and one minute before landing the pilot announces it (`@Resources\Sounds\captain.wav`, switchable in Settings).
 - **Plane look**: pick the plane in Settings (Classic or Torn, the one from Torn's travel page). To add a look, such as a Christmas sleigh, make a folder in `@Resources\Images` with `plane_0.png` (flying out, facing right), `plane_1.png` (flying back, facing left) and `style.inc` containing `PlaneAspect=(width / height)`, then set `PlaneStyle` in `UserVariables.inc` and add a button in Settings. White artwork is tinted with the theme color and the landing blink.
+- **Plane position**: Settings ➔ Plane ➔ Down (plane under the text, for a bar on the top edge) or Up (plane above the text, with a margin under it, for a bar on the bottom edge of the screen). Variable `PlaneUp`.
 - **Plane widget**: only the airplane, always on top of other windows. Hovering over it shows the time left, and after a moment it lets clicks through to whatever is underneath. It reads the cache of a running bar, so it makes no API calls. To move it, turn on **Move plane** in Settings and drag it up or down (the position is remembered), then turn it off again to get the click-through back. Rainmeter keeps a window on one Z level, so this can't be a part of the bar itself.
 - **Hospital & Jail**: countdown with a progress bar.
 - **Cooldowns**: Booster, Medical and Drug timers, showing `READY` when available.
@@ -94,6 +95,8 @@ Torn can be installed as a Chrome app (Chrome menu ➔ Cast, save and share ➔ 
 Leave `TornAppId` empty to keep using the default browser. Two more optional variables: `TornAppProfile` (default `Default`, the Chrome profile the app is installed in) and `TornAppExe` (path to `chrome_proxy.exe`, found automatically). Chrome opens a new app window for every click, so close the ones you no longer need.
 
 ## 🏗️ Architecture & Development
+
+The full guide (data flow, every API field used, timing rules, runtime variables, links, cache and a porting checklist) is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```text
 TornStatus/

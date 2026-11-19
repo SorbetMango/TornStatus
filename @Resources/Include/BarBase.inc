@@ -16,6 +16,8 @@ ContextTitle2=Toggle Overview Popup
 ContextAction2=[!ToggleConfig "TornStatus\Popups\TemplatePopup" "TemplatePopup.ini"]
 
 [Variables]
+; Default for settings files older than the PlaneUp option
+PlaneUp=0
 @IncludeUserVars=#@#UserVariables.inc
 @IncludeSysVars=#@#SystemVariables.inc
 @IncludeRuntimeVars=#@#Include\TornVars.inc

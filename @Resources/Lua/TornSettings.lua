@@ -63,6 +63,8 @@ local function HighlightCurrent()
     local style = SKIN:GetVariable('PlaneStyle')
     Highlight('BtnPlaneStyle' .. (style == 'classic' and 'Classic' or 'Torn'))
 
+    Highlight(SKIN:GetVariable('PlaneUp') == '1' and 'BtnPlaneUp' or 'BtnPlaneDown')
+
     if SKIN:GetVariable('PlaneMove') == '1' then Highlight('BtnPlaneMove') end
 
     Highlight('BtnToast' .. (SKIN:GetVariable('NotifyToast') == '1' and 'On' or 'Off'))

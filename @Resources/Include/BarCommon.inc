@@ -5,14 +5,18 @@
 ; ============================================================
 
 [Variables]
+; PlaneUp=1 (UserVariables.inc): the plane flies above the text, for a bar on the
+; bottom edge of the screen. TextY moves every text and icon meter down.
+BarPlaneUp=#PlaneUp#
+TextY=(#PlaneUp# = 1 ? Round(18 * #Scale#) : 0)
 @IncludeRoute=#@#Include\PlaneRoute.inc
 ; Left row: text shares a bottom edge so different sizes keep one baseline.
 ; Emoji use another font with taller lines, so they get meters of their own.
-RowBottom=(Round(17 * #Scale#))
-RowMiddle=(Round(10 * #Scale#))
+RowBottom=(Round(17 * #Scale#) + #TextY#)
+RowMiddle=(Round(10 * #Scale#) + #TextY#)
 
 [StyleIcon]
-Y=(Round(2 * #Scale#))
+Y=(Round(2 * #Scale#) + #TextY#)
 StringAlign=Center
 FontFace=Segoe UI Emoji
 FontSize=(Round(9 * #Scale#))
@@ -59,7 +63,7 @@ ToolTipText=#SyncTooltip#
 [MeterEventsIcon]
 Meter=Shape
 X=(#Width# - Round(#XEvents# * #Scale#))
-Y=(Round(4 * #Scale#))
+Y=(Round(4 * #Scale#) + #TextY#)
 W=(Round(13 * #Scale#))
 H=(Round(13 * #Scale#))
 Shape=Ellipse (6.5 * #Scale#),(6.5 * #Scale#),(6.5 * #Scale#) | Fill Color #EventsCircleColor# | StrokeWidth 0
@@ -83,7 +87,7 @@ ToolTipText=#MessagesTooltip#
 Meter=String
 MeterStyle=StyleIcon
 X=(#Width# - Round(#XNerve# * #Scale#))
-Y=(Round(3 * #Scale#))
+Y=(Round(3 * #Scale#) + #TextY#)
 FontSize=(Round(7.5 * #Scale#))
 FontColor=#NerveStatusColor#
 Text=🔥
