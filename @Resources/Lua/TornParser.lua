@@ -126,7 +126,7 @@ function Update()
     for var, val in pairs(vars) do Send(var, val) end
     Notify(info.events)
     if info.approach and notifyCaptain then
-        SKIN:Bang('[Play "' .. SKIN:GetVariable('@') .. 'Sounds\\captain.wav"]')
+        SKIN:Bang('[Play "' .. SKIN:GetVariable('@') .. 'Sounds\\chime.wav"]')
     end
 
     if info.forceSync then

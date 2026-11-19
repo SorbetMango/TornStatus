@@ -36,7 +36,7 @@ TornStatus/
 │   ├── UserVariables.inc       # User preferences + API key. Preserved by .rmskin updates.
 │   ├── SystemVariables.inc     # Version, update URL, fonts, cache file path.
 │   ├── Images/<style>/         # Plane looks: plane_0.png (out), plane_1.png (back), style.inc
-│   ├── Sounds/captain.wav      # Pilot announcement before landing
+│   ├── Sounds/chime.wav        # Cabin chime 30 seconds before landing
 │   ├── Include/
 │   │   ├── BarBase.inc         # [Rainmeter] options + includes of every real bar
 │   │   ├── TornAPI.inc         # The two WebParser measures (the API calls) + script measure
@@ -90,7 +90,7 @@ A bar wrapper only sets `Scale`, `Width` and, for the Small bar, `CompactTitle=1
                        ├─ write raw user JSON to the cache file
                        ├─ TornCore.view(state, now, opts)    -> { variable = value }, info
                        ├─ !SetVariable for changed values only
-                       ├─ toast / sound / captain announcement from info
+                       ├─ toast / sound / landing chime from info
                        └─ force refreshes from info
                               │
                               ▼
@@ -226,8 +226,8 @@ countdown to its start); chain `⛓ current/max time-left`, red in the last minu
 Small bar the war and chain text move into the title tooltip.
 
 **Travel plane**: moves along the bar from left to right when flying out and from right to
-left when flying home. In the last 3 minutes it blinks white/red every second. At 60 s
-before landing `captain.wav` is played once (if `NotifyCaptain=1`).
+left when flying home. In the last 3 minutes it blinks white/red every second. At 30 s
+before landing `chime.wav` is played once (if `NotifyCaptain=1`).
 
 **Notifications** (`detectEvents`): when a timer goes from > 0 to 0, an event is raised:
 `Landed in <place>` / `Back in Torn City`, `Out of hospital`, `Out of jail`,

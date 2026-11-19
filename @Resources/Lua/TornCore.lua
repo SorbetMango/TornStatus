@@ -20,7 +20,7 @@ local BOOSTER_CD = 86400
 local MEDICAL_CD = 21600
 local RESYNC_DELAY = 3
 local LANDING_BLINK_WINDOW = 180
-local CAPTAIN_WINDOW = 60
+local CAPTAIN_WINDOW = 30
 -- Drugs can't be used before the cooldown hits zero, so the icon only starts
 -- glowing (halfway) for the last hour and glows fully once it is ready.
 -- Booster and medical can be used while cooling down: they glow from half way.

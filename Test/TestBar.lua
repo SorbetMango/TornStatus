@@ -47,8 +47,8 @@ local scenarios = {
         SetStatus(user, 'Traveling', 'Returning to Torn from Switzerland')
     end,
     approach = function(user)
-        -- Already blinking, eight seconds before the captain's announcement.
-        SetTravel(user, 'Switzerland', 68, 11880)
+        -- Already blinking, eight seconds before the landing chime.
+        SetTravel(user, 'Switzerland', 38, 11880)
         SetStatus(user, 'Traveling', 'Traveling to Switzerland')
     end,
     landing = function(user)
@@ -134,7 +134,7 @@ function Update()
         SKIN:Bang('!SetVariable', var, tostring(val))
     end
     if info.approach and SKIN:GetVariable('NotifyCaptain') ~= '0' then
-        SKIN:Bang('[Play "' .. SKIN:GetVariable('@') .. 'Sounds\\captain.wav"]')
+        SKIN:Bang('[Play "' .. SKIN:GetVariable('@') .. 'Sounds\\chime.wav"]')
     end
     return 0
 end
