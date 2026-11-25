@@ -234,6 +234,16 @@ before landing `chime.wav` is played once (if `NotifyCaptain=1`).
 `Drug/Medical/Booster cooldown is over`. They open the toast (`NotifyToast`, closes itself after about 8 s; several events are joined with ` / `) and play
 `%WINDIR%\Media\notify.wav` (`NotifySound`).
 
+**Tooltips**: the bars don't use `ToolTipText`, because Windows puts a tooltip under the
+cursor, on the monitor below a bar on the bottom edge. Each meter's `MouseOverAction` calls
+`ShowTip('<Var>Tooltip', '#CURRENTSECTION#')` on `#LinkMeasure#` and `MouseLeaveAction`
+calls `HideTip()`. `TornTip.lua` (bar side) sends the text and position to the hidden
+`Popups\Tip` window (`TornTipWindow.lua`), which sizes itself to the text, goes above the bar
+when the bar is in the lower half of its monitor (`[$DisplayWorkArea...]`, Rainmeter 5; on
+Rainmeter 4 `PlaneUp` decides) and stays inside the monitor's work area. The bar resends the
+text every update, so countdowns stay live, and the tip hides itself when that stops. The
+plane widget keeps a Windows tooltip (`PlaneToolTip`), because it lets clicks through.
+
 ### 5.1 Runtime variables (output of `TornCore.view`)
 
 Defaults are in `TornVars.inc`. Colors are `R,G,B,A` strings; `#CRLF#` is a line break in

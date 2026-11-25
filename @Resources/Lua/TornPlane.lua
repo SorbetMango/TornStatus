@@ -49,8 +49,11 @@ function Update()
         nextRead = now + READ_INTERVAL
         ReadCache()
     end
-    for var, val in pairs(core.planeView(data or {}, now, palette)) do
+    local vars = core.planeView(data or {}, now, palette)
+    for var, val in pairs(vars) do
         SKIN:Bang('!SetVariable', var, tostring(val))
     end
+    -- No tip window here: the plane lets clicks through, so it keeps a Windows tooltip.
+    SKIN:Bang('!SetVariable', 'PlaneToolTip', tostring(vars.TravelTooltip or ''))
     return 0
 end

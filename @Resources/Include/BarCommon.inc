@@ -57,7 +57,8 @@ X=(#Width# - Round(#XSync# * #Scale#))
 FontColor=#SyncIconColor#
 Text=↻
 LeftMouseUpAction=[!CommandMeasure MeasureTornAPI "Update"]
-ToolTipText=#SyncTooltip#
+MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('SyncTooltip', '#CURRENTSECTION#')"]
+MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 
 ; --- NOTIFICATIONS & MESSAGES ---
 [MeterEventsIcon]
@@ -71,7 +72,8 @@ Shape2=Rectangle (5.75 * #Scale#),(2.2 * #Scale#),(1.5 * #Scale#),(5 * #Scale#),
 Shape3=Ellipse (6.5 * #Scale#),(9.5 * #Scale#),(0.85 * #Scale#) | Fill Color #EventsExclColor# | StrokeWidth 0
 DynamicVariables=1
 LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('events')"]
-ToolTipText=#EventsTooltip#
+MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('EventsTooltip', '#CURRENTSECTION#')"]
+MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 
 [MeterMessages]
 Meter=String
@@ -80,7 +82,8 @@ X=(#Width# - Round(#XMessages# * #Scale#))
 FontColor=#MessagesColor#
 Text=✉
 LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('messages')"]
-ToolTipText=#MessagesTooltip#
+MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('MessagesTooltip', '#CURRENTSECTION#')"]
+MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 
 ; --- STATS (NERVE & ENERGY) ---
 [MeterStatusNerveIcon]
@@ -91,7 +94,8 @@ Y=(Round(3 * #Scale#) + #TextY#)
 FontSize=(Round(7.5 * #Scale#))
 FontColor=#NerveStatusColor#
 Text=🔥
-ToolTipText=#NerveTooltip#
+MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('NerveTooltip', '#CURRENTSECTION#')"]
+MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('crimes')"]
 
 [MeterStatusEnergyIcon]
@@ -100,7 +104,8 @@ MeterStyle=StyleIcon
 X=(#Width# - Round(#XEnergy# * #Scale#))
 FontColor=#EnergyStatusColor#
 Text=⚡
-ToolTipText=#EnergyTooltip#
+MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('EnergyTooltip', '#CURRENTSECTION#')"]
+MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('gym')"]
 
 ; --- COOLDOWNS (DRUG, MEDICAL, BOOSTER) ---
@@ -110,7 +115,8 @@ MeterStyle=StyleIcon
 X=(#Width# - Round(#XDrug# * #Scale#))
 FontColor=#DrugStatusColor#
 Text=💊
-ToolTipText=#DrugTooltip#
+MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('DrugTooltip', '#CURRENTSECTION#')"]
+MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('#DrugLink#')"]
 
 [MeterStatusMedIcon]
@@ -119,7 +125,8 @@ MeterStyle=StyleIcon
 X=(#Width# - Round(#XMed# * #Scale#))
 FontColor=#MedStatusColor#
 Text=🏥
-ToolTipText=#MedTooltip#
+MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('MedTooltip', '#CURRENTSECTION#')"]
+MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('item')"]
 
 [MeterStatusBoostIcon]
@@ -128,7 +135,8 @@ MeterStyle=StyleIcon
 X=(#Width# - Round(#XBoost# * #Scale#))
 FontColor=#BoostStatusColor#
 Text=🚀
-ToolTipText=#BoostTooltip#
+MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('BoostTooltip', '#CURRENTSECTION#')"]
+MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('armory')"]
 
 ; --- STATUS TITLE, CASH, WAR, CHAIN (flow left to right) ---
@@ -141,7 +149,8 @@ FontColor=#StatusTitleColor#
 Text=#StatusTitleText#
 InlineSetting=Weight | #StatusTitleWeight#
 LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('travel')"]
-ToolTipText=#TravelTooltip#
+MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('TravelTooltip', '#CURRENTSECTION#')"]
+MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 
 [MeterCashVal]
 Meter=String
@@ -151,7 +160,8 @@ FontSize=(Round(#StatusFontSize# * #Scale#))
 FontColor=#CashColor#
 Text=$#CashOnHand#
 LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('stocks')"]
-ToolTipText=Go to Stock Market
+MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('StocksTooltip', '#CURRENTSECTION#')"]
+MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 
 [MeterRWIcon]
 Meter=String
@@ -159,7 +169,8 @@ MeterStyle=StyleLeftIcon
 FontColor=#TextDim#
 Text=#RwIcon#
 LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('war')"]
-ToolTipText=#RwTooltip#
+MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('RwTooltip', '#CURRENTSECTION#')"]
+MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 
 [MeterRWText]
 Meter=String
@@ -172,7 +183,8 @@ InlinePattern2=([\d,]+)(?= vs)
 InlineSetting3=Color | #RwOurColor#
 InlinePattern3=(?<=vs )([\d,]+)
 LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('war')"]
-ToolTipText=#RwTooltip#
+MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('RwTooltip', '#CURRENTSECTION#')"]
+MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 
 [MeterChainIcon]
 Meter=String
@@ -180,7 +192,8 @@ MeterStyle=StyleLeftIcon
 FontColor=#ChainColor#
 Text=#ChainIcon#
 LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('chain')"]
-ToolTipText=#ChainTooltip#
+MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('ChainTooltip', '#CURRENTSECTION#')"]
+MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 
 [MeterChainText]
 Meter=String
@@ -189,7 +202,8 @@ FontSize=(Round(8 * #Scale#))
 FontColor=#ChainColor#
 Text=#ChainText#
 LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('chain')"]
-ToolTipText=#ChainTooltip#
+MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('ChainTooltip', '#CURRENTSECTION#')"]
+MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 
 ; --- HOSPITAL / JAIL PROGRESS BAR ---
 [MeterTravelBarBg]
@@ -217,7 +231,8 @@ Shape=Rectangle 0,0,(#PlaneW# / 2 + (#BarW# - #PlaneW#) * Min(#TravelPct#,100) /
 TrailGrad=(#TravelIsReturning# = 1 ? 0 : 180) | #TrailColorStart# ; 0.0 | #TrailColorEnd# ; 1.0
 Hidden=#HideTravelTrail#
 DynamicVariables=1
-ToolTipText=#TravelTooltip#
+MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('TravelTooltip', '#CURRENTSECTION#')"]
+MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('travel')"]
 
 ; --- TRAVEL AIRPLANE ICON: the include sits last so the plane covers the trail ---

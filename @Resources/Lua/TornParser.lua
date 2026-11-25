@@ -4,7 +4,7 @@
 --  Glue between WebParser, TornCore and the skin. Logic lives in TornCore.
 --  Keep this file ASCII: Rainmeter reads non-BOM scripts as ANSI.
 -- ============================================================
-local json, core, themes, links, linkOpts
+local json, core, themes, links, linkOpts, tip
 local userMeasure, factionMeasure
 local state, opts
 local lastUserJson, lastFactionJson = '', ''
@@ -32,6 +32,8 @@ function Initialize()
     core = dofile(lua .. 'TornCore.lua')
     links = dofile(lua .. 'TornLinks.lua')
     linkOpts = links.options(function(name) return SKIN:GetVariable(name) end)
+    tip = dofile(lua .. 'TornTip.lua')
+    tip.init()
 
     userMeasure = SKIN:GetMeasure('MeasureTornAPI')
     factionMeasure = SKIN:GetMeasure('MeasureFactionAPI')
@@ -107,6 +109,10 @@ function Open(key)
     SKIN:Bang(links.command(key, linkOpts))
 end
 
+-- Mouse over and leave actions of the bars: see TornTip.lua.
+function ShowTip(var, meter) tip.show(var, meter) end
+function HideTip() tip.hide() end
+
 function Update()
     if state == nil then return 0 end
     local now = os.time()
@@ -124,6 +130,7 @@ function Update()
 
     local vars, info = core.view(state, now, opts)
     for var, val in pairs(vars) do Send(var, val) end
+    tip.update()
     Notify(info.events)
     if info.approach and notifyCaptain then
         SKIN:Bang('[Play "' .. SKIN:GetVariable('@') .. 'Sounds\\chime.wav"]')

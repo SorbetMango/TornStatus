@@ -4,7 +4,7 @@
 --  so what is tested here is the code users actually run. No API calls.
 --  Keep this file ASCII: Rainmeter reads non-BOM scripts as ANSI.
 -- ============================================================
-local json, core, themes, links, linkOpts
+local json, core, themes, links, linkOpts, tip
 local state, opts, base, baseFaction
 local toggles = {}
 local scenario = 'showcase'
@@ -100,6 +100,8 @@ function Initialize()
     core = dofile(lua .. 'TornCore.lua')
     links = dofile(lua .. 'TornLinks.lua')
     linkOpts = links.options(function(name) return SKIN:GetVariable(name) end)
+    tip = dofile(lua .. 'TornTip.lua')
+    tip.init()
     base = ReadJson('user.json')
     baseFaction = ReadJson('faction.json')
     opts = {
@@ -114,6 +116,10 @@ end
 function Open(key)
     SKIN:Bang(links.command(key, linkOpts))
 end
+
+-- Mouse over and leave actions of the bars: see TornTip.lua.
+function ShowTip(var, meter) tip.show(var, meter) end
+function HideTip() tip.hide() end
 
 function Scenario(name)
     if scenarios[name] then
@@ -133,6 +139,7 @@ function Update()
     for var, val in pairs(vars) do
         SKIN:Bang('!SetVariable', var, tostring(val))
     end
+    tip.update()
     if info.approach and SKIN:GetVariable('NotifyCaptain') ~= '0' then
         SKIN:Bang('[Play "' .. SKIN:GetVariable('@') .. 'Sounds\\chime.wav"]')
     end

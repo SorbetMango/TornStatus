@@ -27,6 +27,7 @@ A lightweight desktop status bar suite for [Torn City](https://www.torn.com/) pl
   - **Plane only**: fits the monitor, enabling it hides the plane on the bars.
 - **UI scaling**: independent 100%–150% scale for each bar.
 - **Four themes**: Dark, Light, Mono Black and Mono White.
+- **Tooltips that stay on the bar's monitor**: shown above a bar on the bottom edge and under a bar on the top edge (Rainmeter 5 picks the side automatically).
 - **Clear problem states**: missing key, API errors and lost connection are shown on the bar instead of silently stale data.
 - **Overview popup**: reads the local cache, so it makes no API calls.
 - **Safe updates**: your settings in `UserVariables.inc` are preserved when you install a new `.rmskin`, and the Settings window tells you when a new version is out.
@@ -82,6 +83,7 @@ A lightweight desktop status bar suite for [Torn City](https://www.torn.com/) pl
 | **Force API refresh** | Click `↻` | Fetches your data immediately |
 | **Open Torn pages** | Click any status icon or value | Opens the matching Torn page |
 | **Move** | Drag the bar (when Draggable is enabled in Rainmeter) | Repositions it |
+| **Keep it on Show desktop** | Right-click bar ➔ Settings ➔ Position ➔ `On desktop` | Win+D no longer hides it (`Bottom` and `Normal` are hidden by it) |
 
 ---
 
@@ -92,7 +94,7 @@ Torn can be installed as a Chrome app (Chrome menu ➔ Cast, save and share ➔ 
 1. Open the app's shortcut properties (Start menu ➔ *Chrome Apps*) and copy the id after `--app-id=` from the target.
 2. Put it in `@Resources\UserVariables.inc`: `TornAppId=<the id>`, then refresh the skin.
 
-Leave `TornAppId` empty to keep using the default browser. Two more optional variables: `TornAppProfile` (default `Default`, the Chrome profile the app is installed in) and `TornAppExe` (path to `chrome_proxy.exe`, found automatically). Chrome opens a new app window for every click, so close the ones you no longer need.
+Leave `TornAppId` empty to keep using the default browser. Two more optional variables: `TornAppProfile` (default `Default`, the Chrome profile the app is installed in) and `TornAppExe` (path to `chrome_proxy.exe`, Chrome's is found automatically). For an app installed in another Chromium browser, such as Helium, set `TornAppExe` to that browser's proxy, e.g. `%LOCALAPPDATA%\imput\Helium\Application\chrome_proxy.exe`. Chrome opens a new app window for every click, so close the ones you no longer need.
 
 ## 🏗️ Architecture & Development
 

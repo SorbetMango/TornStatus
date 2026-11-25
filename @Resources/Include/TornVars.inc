@@ -19,13 +19,18 @@ TravelPct=0
 TravelIsReturning=0
 TravelColor=#ColorHappy#
 TravelTooltip=Travel
-PlaneHoverAction=
+; The bars show the plane's tooltip in their own tip window (TornTip.lua),
+; the plane widget shows a Windows tooltip (PlaneToolTip, set by TornPlane.lua).
+PlaneToolTip=
+PlaneHoverAction=[!CommandMeasure #LinkMeasure# "ShowTip('TravelTooltip', 'MeterTravelIcon')"]
+PlaneLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 PlanePressAction=
 PlaneClickAction=[!CommandMeasure #LinkMeasure# "Open('travel')"]
 TrailColorStart=255,255,255,0
 TrailColorEnd=255,255,255,255
 SyncIconColor=#TextMuted#
 SyncTooltip=Click to force sync API
+StocksTooltip=Go to Stock Market
 CashOnHand=0
 RwIcon=
 RwText=
