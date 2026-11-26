@@ -13,12 +13,10 @@ BgAlpha=192
 
 ; UI scale per bar: 1.0 = 100%, 1.15, 1.25, 1.35, 1.5
 ScaleAuto=1.0
-ScaleMedium=1.0
 ScaleSmall=1.0
-ScaleLarge=1.0
 ScalePlane=1.0
 
-; Travel: contrail on the bars, plane on the bars (off while the plane widget is used)
+; Travel: contrail on/off; 0 in ShowBarPlane = the plane widget draws the plane and contrail
 ShowTravelTrail=1
 ShowBarPlane=1
 
@@ -35,26 +33,15 @@ PlaneStyle=torn
 NotifyToast=1
 NotifySound=0
 
-; Captain's announcement three minutes before landing: 1 = on, 0 = off
-NotifyCaptain=1
+; Chime 30 seconds before landing: 1 = on, 0 = off
+NotifyChime=1
 
 ; Open Torn links in an installed Chrome app instead of the default browser.
 ; Copy the id from the app's shortcut (--app-id=...). Leave empty for the default browser.
 TornAppId=
+; Browser that hosts the app: chrome_proxy.exe of Chrome, Helium or another Chromium browser.
+; Empty: Chrome's is found automatically.
+TornAppExe=
 
-; Active theme: Dark | Light | Mono | MonoWhite
+; Theme: Dark | Light | Mono | MonoWhite (colors in @Resources\Themes)
 ThemeMode=Dark
-
-; Theme colors, written by the Settings window
-BgColor=9,10,12,#BgAlpha#
-SurfaceCard=19,20,24,#BgAlpha#
-SurfaceElevated=24,26,31,#BgAlpha#
-SurfaceBorder=255,255,255,(#BgAlpha#*20/255)
-Hairline=255,255,255,(#BgAlpha#*10/255)
-TextWhite=240,245,255,255
-TextDim=100,116,139,255
-TextMuted=71,85,105,255
-CashColor=124,179,66,255
-TravelBarBgColor=255,255,255,10
-RwEnemyColor=239,68,68,255
-RwOurColor=74,222,128,255

@@ -15,6 +15,13 @@ TextY=(#PlaneUp# = 1 ? Round(18 * #Scale#) : 0)
 RowBottom=(Round(17 * #Scale#) + #TextY#)
 RowMiddle=(Round(10 * #Scale#) + #TextY#)
 
+; Tooltip and link of a meter: TornLinks.meters maps the meter's name to both.
+; A meter's own action (the sync icon's click) replaces the one from the style.
+[StyleLink]
+MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('#CURRENTSECTION#')"]
+MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
+LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Click('#CURRENTSECTION#')"]
+
 [StyleIcon]
 Y=(Round(2 * #Scale#) + #TextY#)
 StringAlign=Center
@@ -52,17 +59,16 @@ Shape=Rectangle 1,1,(#Width#-2),(#BarHeight#-2),(Round(4 * #Scale#)) | Fill Colo
 ; --- SYNC ICON ---
 [MeterSyncIcon]
 Meter=String
-MeterStyle=StyleIcon
+MeterStyle=StyleIcon | StyleLink
 X=(#Width# - Round(#XSync# * #Scale#))
 FontColor=#SyncIconColor#
 Text=↻
 LeftMouseUpAction=[!CommandMeasure MeasureTornAPI "Update"]
-MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('SyncTooltip', '#CURRENTSECTION#')"]
-MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 
 ; --- NOTIFICATIONS & MESSAGES ---
 [MeterEventsIcon]
 Meter=Shape
+MeterStyle=StyleLink
 X=(#Width# - Round(#XEvents# * #Scale#))
 Y=(Round(4 * #Scale#) + #TextY#)
 W=(Round(13 * #Scale#))
@@ -71,110 +77,80 @@ Shape=Ellipse (6.5 * #Scale#),(6.5 * #Scale#),(6.5 * #Scale#) | Fill Color #Even
 Shape2=Rectangle (5.75 * #Scale#),(2.2 * #Scale#),(1.5 * #Scale#),(5 * #Scale#),(0.75 * #Scale#) | Fill Color #EventsExclColor# | StrokeWidth 0
 Shape3=Ellipse (6.5 * #Scale#),(9.5 * #Scale#),(0.85 * #Scale#) | Fill Color #EventsExclColor# | StrokeWidth 0
 DynamicVariables=1
-LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('events')"]
-MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('EventsTooltip', '#CURRENTSECTION#')"]
-MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 
 [MeterMessages]
 Meter=String
-MeterStyle=StyleIcon
+MeterStyle=StyleIcon | StyleLink
 X=(#Width# - Round(#XMessages# * #Scale#))
 FontColor=#MessagesColor#
 Text=✉
-LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('messages')"]
-MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('MessagesTooltip', '#CURRENTSECTION#')"]
-MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 
 ; --- STATS (NERVE & ENERGY) ---
 [MeterStatusNerveIcon]
 Meter=String
-MeterStyle=StyleIcon
+MeterStyle=StyleIcon | StyleLink
 X=(#Width# - Round(#XNerve# * #Scale#))
 Y=(Round(3 * #Scale#) + #TextY#)
 FontSize=(Round(7.5 * #Scale#))
 FontColor=#NerveStatusColor#
 Text=🔥
-MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('NerveTooltip', '#CURRENTSECTION#')"]
-MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
-LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('crimes')"]
 
 [MeterStatusEnergyIcon]
 Meter=String
-MeterStyle=StyleIcon
+MeterStyle=StyleIcon | StyleLink
 X=(#Width# - Round(#XEnergy# * #Scale#))
 FontColor=#EnergyStatusColor#
 Text=⚡
-MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('EnergyTooltip', '#CURRENTSECTION#')"]
-MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
-LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('gym')"]
 
 ; --- COOLDOWNS (DRUG, MEDICAL, BOOSTER) ---
 [MeterStatusDrugIcon]
 Meter=String
-MeterStyle=StyleIcon
+MeterStyle=StyleIcon | StyleLink
 X=(#Width# - Round(#XDrug# * #Scale#))
 FontColor=#DrugStatusColor#
 Text=💊
-MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('DrugTooltip', '#CURRENTSECTION#')"]
-MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
-LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('#DrugLink#')"]
 
 [MeterStatusMedIcon]
 Meter=String
-MeterStyle=StyleIcon
+MeterStyle=StyleIcon | StyleLink
 X=(#Width# - Round(#XMed# * #Scale#))
 FontColor=#MedStatusColor#
 Text=🏥
-MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('MedTooltip', '#CURRENTSECTION#')"]
-MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
-LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('item')"]
 
 [MeterStatusBoostIcon]
 Meter=String
-MeterStyle=StyleIcon
+MeterStyle=StyleIcon | StyleLink
 X=(#Width# - Round(#XBoost# * #Scale#))
 FontColor=#BoostStatusColor#
 Text=🚀
-MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('BoostTooltip', '#CURRENTSECTION#')"]
-MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
-LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('armory')"]
 
 ; --- STATUS TITLE, CASH, WAR, CHAIN (flow left to right) ---
 [MeterStatusTitle]
 Meter=String
-MeterStyle=StyleLeftText
+MeterStyle=StyleLeftText | StyleLink
 X=(Round(20 * #Scale#))
 FontSize=(Round(#StatusFontSize# * #Scale#))
 FontColor=#StatusTitleColor#
 Text=#StatusTitleText#
 InlineSetting=Weight | #StatusTitleWeight#
-LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('travel')"]
-MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('TravelTooltip', '#CURRENTSECTION#')"]
-MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 
 [MeterCashVal]
 Meter=String
-MeterStyle=StyleLeftText
+MeterStyle=StyleLeftText | StyleLink
 X=(Round(15 * #Scale#))R
 FontSize=(Round(#StatusFontSize# * #Scale#))
 FontColor=#CashColor#
 Text=$#CashOnHand#
-LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('stocks')"]
-MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('StocksTooltip', '#CURRENTSECTION#')"]
-MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 
 [MeterRWIcon]
 Meter=String
-MeterStyle=StyleLeftIcon
+MeterStyle=StyleLeftIcon | StyleLink
 FontColor=#TextDim#
 Text=#RwIcon#
-LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('war')"]
-MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('RwTooltip', '#CURRENTSECTION#')"]
-MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 
 [MeterRWText]
 Meter=String
-MeterStyle=StyleLeftText
+MeterStyle=StyleLeftText | StyleLink
 FontSize=(Round(8 * #Scale#))
 FontColor=#TextDim#
 Text=#RwText#
@@ -182,59 +158,37 @@ InlineSetting2=Color | #RwEnemyColor#
 InlinePattern2=([\d,]+)(?= vs)
 InlineSetting3=Color | #RwOurColor#
 InlinePattern3=(?<=vs )([\d,]+)
-LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('war')"]
-MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('RwTooltip', '#CURRENTSECTION#')"]
-MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 
 [MeterChainIcon]
 Meter=String
-MeterStyle=StyleLeftIcon
+MeterStyle=StyleLeftIcon | StyleLink
 FontColor=#ChainColor#
 Text=#ChainIcon#
-LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('chain')"]
-MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('ChainTooltip', '#CURRENTSECTION#')"]
-MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 
 [MeterChainText]
 Meter=String
-MeterStyle=StyleLeftText
+MeterStyle=StyleLeftText | StyleLink
 FontSize=(Round(8 * #Scale#))
 FontColor=#ChainColor#
 Text=#ChainText#
-LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('chain')"]
-MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('ChainTooltip', '#CURRENTSECTION#')"]
-MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
 
 ; --- HOSPITAL / JAIL PROGRESS BAR ---
-[MeterTravelBarBg]
+[MeterProgressBg]
 Meter=Shape
 X=#BarX#
 Y=(#RouteY# - #TrackH# / 2)
-Shape=Rectangle 0,0,#BarW#,#TrackH# | Fill Color #TravelBarBgColor# | StrokeWidth 0
-Hidden=#HideTravelBg#
+Shape=Rectangle 0,0,#BarW#,#TrackH# | Fill Color #ProgressBgColor# | StrokeWidth 0
+Hidden=#HideProgress#
 DynamicVariables=1
 
-[MeterTravelBarFill]
+[MeterProgressFill]
 Meter=Shape
 X=#BarX#
 Y=(#RouteY# - #TrackH# / 2)
-Shape=Rectangle 0,0,(Max(#BarW# * Min(#TravelPct#,100) / 100, 0.1)),#TrackH# | Fill Color #TravelColor# | StrokeWidth 0
-Hidden=#HideTravel#
+Shape=Rectangle 0,0,(Max(#BarW# * Min(#ProgressPct#,100) / 100, 0.1)),#TrackH# | Fill Color #ProgressColor# | StrokeWidth 0
+Hidden=#HideProgress#
 DynamicVariables=1
 
-; --- TRAVEL CONTRAIL: ends exactly at the center of the plane ---
-[MeterTravelTrail]
-Meter=Shape
-X=(#BarX# + (#TravelIsReturning# = 1 ? (#BarW# - #PlaneW# / 2 - (#BarW# - #PlaneW#) * Min(#TravelPct#,100) / 100) : 0))
-Y=(#RouteY# - #TrackH# / 2)
-Shape=Rectangle 0,0,(#PlaneW# / 2 + (#BarW# - #PlaneW#) * Min(#TravelPct#,100) / 100),#TrackH# | Fill LinearGradient TrailGrad | StrokeWidth 0
-TrailGrad=(#TravelIsReturning# = 1 ? 0 : 180) | #TrailColorStart# ; 0.0 | #TrailColorEnd# ; 1.0
-Hidden=#HideTravelTrail#
-DynamicVariables=1
-MouseOverAction=[!CommandMeasure #LinkMeasure# "ShowTip('TravelTooltip', '#CURRENTSECTION#')"]
-MouseLeaveAction=[!CommandMeasure #LinkMeasure# "HideTip()"]
-LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Open('travel')"]
-
-; --- TRAVEL AIRPLANE ICON: the include sits last so the plane covers the trail ---
+; --- TRAVEL: contrail and airplane, shared with the plane widget ---
 [PlaneMeterHost]
 @IncludePlaneMeter=#@#Include\PlaneMeter.inc

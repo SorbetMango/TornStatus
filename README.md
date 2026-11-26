@@ -2,7 +2,7 @@
 
 [![Rainmeter](https://img.shields.io/badge/Rainmeter-4.5%2B-blue.svg)](https://www.rainmeter.net/)
 [![Game](https://img.shields.io/badge/Torn%20City-API%20Integrated-green.svg)](https://www.torn.com/)
-[![Version](https://img.shields.io/badge/Version-0.2.0-orange.svg)](version.txt)
+[![Version](https://img.shields.io/badge/Version-0.3.0-orange.svg)](version.txt)
 [![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)](LICENSE)
 
 A lightweight desktop status bar suite for [Torn City](https://www.torn.com/) players, powered by [Rainmeter](https://www.rainmeter.net/). Monitor your vitals, travel, cooldowns and faction activity directly on your desktop.
@@ -15,15 +15,15 @@ A lightweight desktop status bar suite for [Torn City](https://www.torn.com/) pl
 - **Travel tracker**: direction-aware airplane, optional contrail, remaining time and ETA. For the last three minutes of a flight the plane blinks white and red, and 30 seconds before landing a two-tone cabin chime plays (`@Resources\Sounds\chime.wav`, Settings ➔ Chime).
 - **Plane look**: pick the plane in Settings (Classic or Torn, the one from Torn's travel page). To add a look, such as a Christmas sleigh, make a folder in `@Resources\Images` with `plane_0.png` (flying out, facing right), `plane_1.png` (flying back, facing left) and `style.inc` containing `PlaneAspect=(width / height)`, then set `PlaneStyle` in `UserVariables.inc` and add a button in Settings. White artwork is tinted with the theme color and the landing blink.
 - **Plane position**: Settings ➔ Plane ➔ Down (plane under the text, for a bar on the top edge) or Up (plane above the text, with a margin under it, for a bar on the bottom edge of the screen). Variable `PlaneUp`.
-- **Plane widget**: only the airplane, always on top of other windows. Hovering over it shows the time left, and after a moment it lets clicks through to whatever is underneath. It reads the cache of a running bar, so it makes no API calls. To move it, turn on **Move plane** in Settings and drag it up or down (the position is remembered), then turn it off again to get the click-through back. Rainmeter keeps a window on one Z level, so this can't be a part of the bar itself.
+- **Plane widget**: only the airplane and its contrail, always on top of other windows (the bars then leave both out). Hovering over it shows the time left, and after a moment it lets clicks through to whatever is underneath. It reads the cache of a running bar, so it makes no API calls. To move it, turn on **Move plane** in Settings and drag it up or down (the position is remembered), then turn it off again to get the click-through back. Rainmeter keeps a window on one Z level, so this can't be a part of the bar itself.
 - **Hospital & Jail**: countdown with a progress bar.
 - **Cooldowns**: Booster, Medical and Drug timers, showing `READY` when available.
 - **Ranked war**: countdown, live score and the opponent's name in the tooltip.
 - **Faction chain**: length, limit and a local countdown that turns urgent under a minute.
 - **Notifications**: optional toast and sound when you land, leave hospital or jail, or a cooldown ends. Unread message and event indicators link straight to Torn.
 - **Bars for every screen**:
-  - **Auto**: fits the width of the monitor it sits on.
-  - **Medium** (1920px), **Large** (3840px) and **Small** (510px). The Small bar also shortens the title and moves war and chain into its tooltip.
+  - **Bar**: fits the width of the monitor it sits on.
+  - **Small** (510px): also shortens the title and moves war and chain into its tooltip.
   - **Plane only**: fits the monitor, enabling it hides the plane on the bars.
 - **UI scaling**: independent 100%–150% scale for each bar.
 - **Four themes**: Dark, Light, Mono Black and Mono White.
@@ -105,27 +105,29 @@ TornStatus/
 ├── @Resources/
 │   ├── UserVariables.inc       # User preferences. Preserved by updates. APIKey stays empty in git!
 │   ├── SystemVariables.inc     # Version, URLs, fonts, cache path.
+│   ├── Themes/                 # Frame and text colors of each theme.
 │   ├── Include/
 │   │   ├── BarBase.inc         # Window options, variables and API measures of a real bar.
 │   │   ├── BarCommon.inc       # Meters shared by all bars.
 │   │   ├── BarIcons.inc        # Icon layout shared by every bar.
 │   │   ├── PlaneRoute.inc      # Geometry of the travel route and the plane shape.
-│   │   ├── PlaneMeter.inc      # Airplane meter, shared with the plane widget (images in @Resources\Images).
+│   │   ├── PlaneMeter.inc      # Contrail and airplane, shared with the plane widget (images in @Resources\Images).
 │   │   ├── TornAPI.inc         # WebParser measures.
 │   │   ├── TornVars.inc        # Runtime variable defaults.
 │   │   ├── DialogStyles.inc    # Look of the dialog windows.
 │   │   └── Updater.inc         # Version check, used by Settings.
 │   └── Lua/
 │       ├── TornCore.lua        # All logic: API data in, skin variables out. No SKIN access.
-│       ├── TornThemes.lua      # Every color of every theme.
+│       ├── TornThemes.lua      # Status colors of every theme.
 │       ├── TornParser.lua      # Status bar script: WebParser, cache, notifications.
-│       ├── TornPopup.lua       # Overview popup script.
+│       ├── TornOverview.lua    # Overview popup script.
 │       ├── TornPlane.lua       # Plane widget script.
-│       ├── TornLinks.lua       # Links to Torn pages, in the browser or a Chrome app.
+│       ├── TornLinks.lua       # Links to Torn pages, and the tooltip and page of every meter.
+│       ├── TornTip.lua         # Tooltips of the bars (TornTipWindow.lua runs the tip window).
 │       ├── TornSettings.lua    # Settings window script.
 │       └── json.lua            # rxi's JSON library.
-├── StatusBar/{Auto,Medium,Large,Small,Plane}/  # One small wrapper per bar.
-├── Popups/{TemplatePopup,Toast}/
+├── StatusBar/{Auto,Small,Plane}/  # One small wrapper per bar.
+├── Popups/{Overview,Tip,Toast}/
 ├── Settings/Settings.ini
 ├── Test/                       # Fixture-driven test bars and unit tests (not packaged).
 ├── TestController/             # Screenshot & Test Studio (not packaged).
@@ -160,7 +162,7 @@ CI runs all of this. Pushing a `v*` tag also publishes the package as a release.
 
 ### Adding new popups
 1. Create `Popups\<YourPopupName>\<YourPopupName>.ini`, including `UserVariables.inc` and `SystemVariables.inc`.
-2. Copy `TemplatePopup.ini` and `TornPopup.lua`: read `#UserCacheFile#` and decode it with `json.lua`, which is safe against changes in the API's key order.
+2. Copy `Overview.ini` and `TornOverview.lua`: read `#UserCacheFile#` and decode it with `json.lua`, which is safe against changes in the API's key order.
 3. Open it with `[!ToggleConfig "TornStatus\Popups\<YourPopupName>" "<YourPopupName>.ini"]`.
 
 ---

@@ -18,6 +18,7 @@ OnRefreshAction=[!ActivateConfig "TornStatus\TestController" "TestController.ini
 [Variables]
 PlaneUp=0
 @IncludeUserVars=#@#UserVariables.inc
+@IncludeTheme=#@#Themes\#ThemeMode#.inc
 @IncludeSysVars=#@#SystemVariables.inc
 @IncludeRuntimeVars=#@#Include\TornVars.inc
 LinkMeasure=MeasureMock

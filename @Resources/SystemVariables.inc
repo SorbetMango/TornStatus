@@ -4,7 +4,7 @@
 ;  Internal skin constants. ALWAYS overwritten by a .rmskin update.
 ; ============================================================
 
-SkinVersion=0.2.0
+SkinVersion=0.3.0
 UpdateURL=https://raw.githubusercontent.com/SorbetMango/TornStatus/main/version.txt
 ReleasesURL=https://github.com/SorbetMango/TornStatus/releases
 

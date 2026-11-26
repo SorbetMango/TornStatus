@@ -38,7 +38,7 @@ local function run(paths, log)
     end
 
     local function opts(theme, extra)
-        local o = { palette = themes.palette(theme or 'Dark'), text = 'TEXT', clock = NOW }
+        local o = { palette = themes.palette(theme or 'Dark'), clock = NOW }
         for k, v in pairs(extra or {}) do o[k] = v end
         return o
     end
@@ -131,7 +131,7 @@ local function run(paths, log)
         local _, vars = title(s)
         eq(vars.HideTravelTrail, '0')
         eq(vars.HideTravelIcon, '0')
-        eq(vars.HideTravel, '1')
+        eq(vars.HideProgress, '1')
         eq(vars.TravelPct, 50)
         eq(vars.TravelIsReturning, 0)
     end)
@@ -192,13 +192,13 @@ local function run(paths, log)
         eq(vars.HideTravelTrail, '1')
         eq(vars.HideTravelIcon, '0')
     end)
-    test('bar plane hides when the plane widget is in use', function()
+    test('the plane widget takes the plane and the contrail off the bar', function()
         local s = stateWith(function(u)
             u.travel = { destination = 'China', time_left = 500, timestamp = NOW + 500, departed = NOW - 500 }
         end)
         local _, vars = title(s, 0, opts('Dark', { hidePlane = true }))
         eq(vars.HideTravelIcon, '1')
-        eq(vars.HideTravelTrail, '0')
+        eq(vars.HideTravelTrail, '1')
     end)
     test('return trip flips direction', function()
         local s = stateWith(function(u)
@@ -241,10 +241,11 @@ local function run(paths, log)
             u.status = { state = 'Hospital', description = 'x', ['until'] = u.server_time + 100 }
         end)
         local _, vars = title(s)
-        eq(vars.HideTravel, '0')
-        eq(vars.HideTravelBg, '0')
+        eq(vars.HideProgress, '0')
         eq(vars.HideTravelTrail, '1')
-        eq(vars.TravelPct, 100)
+        eq(vars.HideTravelIcon, '1')
+        eq(vars.ProgressPct, 100)
+        eq(vars.ProgressColor, themes.palette('Dark').hospital)
     end)
 
     -- Errors ----------------------------------------------------
@@ -369,17 +370,15 @@ local function run(paths, log)
     end)
 
     -- Stats and cooldowns ----------------------------------------
-    test('stat text and tooltip', function()
+    test('stat tooltip', function()
         local _, vars = title(stateWith())
-        eq(vars.EnergyText, '120/150')
         eq(vars.EnergyTooltip, '120 / 150#CRLF#Full in 30m')
     end)
-    test('cooldown ready says READY', function()
+    test('cooldown ready says Ready', function()
         local s = stateWith(function(u) u.cooldowns.drug = 0 end)
         local _, vars = title(s)
-        eq(vars.DrugTime, 'READY')
         eq(vars.DrugTooltip, 'Drug: Ready')
-        eq(vars.DrugValColor, themes.palette('Dark').drugReady)
+        eq(vars.DrugStatusColor, themes.palette('Dark').drugReady)
     end)
     local function cooldownColor(key, prefix, left)
         local s = stateWith(function(u)
@@ -387,7 +386,7 @@ local function run(paths, log)
             u.cooldowns[key] = left
         end)
         local _, vars = title(s)
-        return vars[prefix .. 'StatusColor'], vars[prefix .. 'ValColor']
+        return vars[prefix .. 'StatusColor']
     end
     test('drug icon glows halfway only in the last hour and fully when ready', function()
         local pal = themes.palette('Dark')
@@ -398,8 +397,6 @@ local function run(paths, log)
         eq(color(3599), pal.drugMid)
         eq(color(1), pal.drugMid)
         eq(color(0), pal.drugReady)
-        local _, text = color(1)
-        eq(text, 'TEXT')
     end)
     test('booster and medical keep glowing from half way, since they can be used meanwhile', function()
         local pal = themes.palette('Dark')
@@ -412,10 +409,9 @@ local function run(paths, log)
         eq(cooldownColor('medical', 'Med', 8228), pal.medMid)
         eq(cooldownColor('medical', 'Med', 0), pal.medReady)
     end)
-    test('cooldown running keeps the text color', function()
+    test('running cooldown shows the time left in the tooltip', function()
         local _, vars = title(stateWith())
-        eq(vars.DrugTime, '02:45:10')
-        eq(vars.DrugValColor, 'TEXT')
+        eq(vars.DrugTooltip, 'Drug CD#CRLF#02:45:10')
     end)
 
     -- Themes ----------------------------------------------------
@@ -447,11 +443,24 @@ local function run(paths, log)
             end
         end
     end)
-    test('every surface defines every variable', function()
-        for name, surface in pairs(themes.surfaces) do
-            for key in pairs(themes.surfaces.Dark) do
-                if surface[key] == nil then error(name .. ' misses ' .. key) end
+    test('every theme file defines every variable', function()
+        local function keys(name)
+            local file = assert(io.open(paths.lua .. '../Themes/' .. name .. '.inc', 'r'))
+            local found = {}
+            for line in file:lines() do
+                local key = string.match(line, '^(%w+)=')
+                if key then found[key] = true end
             end
+            file:close()
+            return found
+        end
+        local dark = keys('Dark')
+        for _, name in ipairs(themes.names) do
+            local own = keys(name)
+            for key in pairs(dark) do
+                if not own[key] then error(name .. ' misses ' .. key) end
+            end
+            eq(themes.normalize(name), string.lower(name))
         end
     end)
 
@@ -498,6 +507,13 @@ local function run(paths, log)
         eq(vars.TravelIsReturning, 0)
         eq(vars.TravelColor, pal.travel)
         eq(string.sub(vars.TravelTooltip, 1, 43), 'Traveling to China#CRLF#00:08:20 left, ETA ')
+        eq(vars.HideTravelTrail, '0')
+        eq(vars.TrailColorEnd, '209,180,74,255')
+    end)
+    test('plane widget draws the contrail unless it is switched off', function()
+        local travel = { destination = 'China', timestamp = NOW + 500, departed = NOW - 500 }
+        eq(core.planeView({ travel = travel }, NOW, themes.palette('Dark'), true).HideTravelTrail, '1')
+        eq(core.planeView({}, NOW, themes.palette('Dark')).HideTravelTrail, '1')
     end)
     test('plane widget flies back on the way home', function()
         local vars = core.planeView({ travel = { destination = 'Torn', timestamp = NOW + 500, departed = NOW - 500 } }, NOW, themes.palette('Dark'))
@@ -548,6 +564,16 @@ local function run(paths, log)
         eq(links.findExe(both, env), 'C:\\L\\Google\\Chrome\\Application\\chrome_proxy.exe')
         eq(links.findExe(onlyProgramFiles, env), 'C:\\P\\Google\\Chrome\\Application\\chrome_proxy.exe')
         eq(links.findExe(function() return false end, env), nil)
+    end)
+    test('every bar meter has a tooltip, and its page exists', function()
+        for meter, entry in pairs(links.meters) do
+            if not entry.tip then error(meter .. ' has no tooltip') end
+            local page = links.meterPage(meter, function() return 'item' end)
+            if entry.link and not links.pages[page] then error(meter .. ' opens ' .. tostring(page)) end
+        end
+        eq(links.meterPage('MeterStatusDrugIcon', function(name) return name == 'DrugLink' and 'armory' or nil end), 'armory')
+        eq(links.meterPage('MeterSyncIcon', function() end), nil)
+        eq(links.meterPage('Nothing', function() end), nil)
     end)
     test('links fall back to the browser when Chrome cannot be found', function()
         local opts = { appId = 'abc', exists = function() return false end, env = function() return nil end }

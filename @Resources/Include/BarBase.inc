@@ -13,12 +13,13 @@ SkinHeight=#BarHeight#
 ContextTitle=Open Settings
 ContextAction=[!ActivateConfig "TornStatus\Settings" "Settings.ini"]
 ContextTitle2=Toggle Overview Popup
-ContextAction2=[!ToggleConfig "TornStatus\Popups\TemplatePopup" "TemplatePopup.ini"]
+ContextAction2=[!ToggleConfig "TornStatus\Popups\Overview" "Overview.ini"]
 
 [Variables]
 ; Default for settings files older than the PlaneUp option
 PlaneUp=0
 @IncludeUserVars=#@#UserVariables.inc
+@IncludeTheme=#@#Themes\#ThemeMode#.inc
 @IncludeSysVars=#@#SystemVariables.inc
 @IncludeRuntimeVars=#@#Include\TornVars.inc
 @IncludeAPI=#@#Include\TornAPI.inc

@@ -4,7 +4,7 @@
 --  Keep this file ASCII: Rainmeter reads non-BOM scripts as ANSI.
 -- ============================================================
 local json, core, themes
-local palette
+local palette, hideTrail
 local data
 local nextRead = 0
 local READ_INTERVAL = 5
@@ -17,6 +17,7 @@ function Initialize()
     core = dofile(lua .. 'TornCore.lua')
     themes = dofile(lua .. 'TornThemes.lua')
     palette = themes.palette(SKIN:GetVariable('ThemeMode'))
+    hideTrail = SKIN:GetVariable('ShowTravelTrail') == '0'
 
     -- Move mode: a Rainmeter window with mouse actions can't be dragged, so drop them.
     moveMode = SKIN:GetVariable('PlaneMove') == '1'
@@ -49,7 +50,7 @@ function Update()
         nextRead = now + READ_INTERVAL
         ReadCache()
     end
-    local vars = core.planeView(data or {}, now, palette)
+    local vars = core.planeView(data or {}, now, palette, hideTrail)
     for var, val in pairs(vars) do
         SKIN:Bang('!SetVariable', var, tostring(val))
     end

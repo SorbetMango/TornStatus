@@ -106,19 +106,24 @@ function Initialize()
     baseFaction = ReadJson('faction.json')
     opts = {
         palette = themes.palette(SKIN:GetVariable('ThemeMode')),
-        text = SKIN:GetVariable('TextWhite'),
         compact = SKIN:GetVariable('CompactTitle') == '1',
         hideTrail = SKIN:GetVariable('ShowTravelTrail') == '0',
     }
     Rebuild()
 end
 
-function Open(key)
-    SKIN:Bang(links.command(key, linkOpts))
+local function GetVariable(name) return SKIN:GetVariable(name) end
+
+-- Mouse actions of the bar meters (StyleLink): see TornLinks.meters and TornTip.lua.
+function Click(meter)
+    local page = links.meterPage(meter, GetVariable)
+    if page then SKIN:Bang(links.command(page, linkOpts)) end
 end
 
--- Mouse over and leave actions of the bars: see TornTip.lua.
-function ShowTip(var, meter) tip.show(var, meter) end
+function ShowTip(meter)
+    local entry = links.meters[meter]
+    if entry then tip.show(entry.tip, meter) end
+end
 function HideTip() tip.hide() end
 
 function Scenario(name)
@@ -140,7 +145,7 @@ function Update()
         SKIN:Bang('!SetVariable', var, tostring(val))
     end
     tip.update()
-    if info.approach and SKIN:GetVariable('NotifyCaptain') ~= '0' then
+    if info.approach and SKIN:GetVariable('NotifyChime') ~= '0' then
         SKIN:Bang('[Play "' .. SKIN:GetVariable('@') .. 'Sounds\\chime.wav"]')
     end
     return 0

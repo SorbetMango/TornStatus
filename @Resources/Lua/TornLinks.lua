@@ -22,6 +22,38 @@ M.pages = {
     chain = 'factions.php?step=your#/war/chain',
 }
 
+-- Mouse actions of the bar meters (StyleLink in BarCommon.inc): the variable with
+-- the tooltip text and the page to open. linkVar: a variable naming the page.
+local TRAVEL = { tip = 'TravelTooltip', link = 'travel' }
+local WAR = { tip = 'RwTooltip', link = 'war' }
+local CHAIN = { tip = 'ChainTooltip', link = 'chain' }
+M.meters = {
+    MeterSyncIcon = { tip = 'SyncTooltip' },
+    MeterEventsIcon = { tip = 'EventsTooltip', link = 'events' },
+    MeterMessages = { tip = 'MessagesTooltip', link = 'messages' },
+    MeterStatusNerveIcon = { tip = 'NerveTooltip', link = 'crimes' },
+    MeterStatusEnergyIcon = { tip = 'EnergyTooltip', link = 'gym' },
+    MeterStatusDrugIcon = { tip = 'DrugTooltip', linkVar = 'DrugLink' },
+    MeterStatusMedIcon = { tip = 'MedTooltip', link = 'item' },
+    MeterStatusBoostIcon = { tip = 'BoostTooltip', link = 'armory' },
+    MeterStatusTitle = TRAVEL,
+    MeterTravelTrail = TRAVEL,
+    MeterTravelIcon = TRAVEL,
+    MeterCashVal = { tip = 'StocksTooltip', link = 'stocks' },
+    MeterRWIcon = WAR,
+    MeterRWText = WAR,
+    MeterChainIcon = CHAIN,
+    MeterChainText = CHAIN,
+}
+
+-- The page a meter opens, or nil. getVariable: function(name) -> value.
+function M.meterPage(meter, getVariable)
+    local entry = M.meters[meter]
+    if not entry then return nil end
+    if entry.linkVar then return getVariable(entry.linkVar) end
+    return entry.link
+end
+
 -- A key from M.pages, or a path on torn.com.
 function M.url(key)
     return M.BASE .. (M.pages[key] or key)

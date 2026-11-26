@@ -8,7 +8,9 @@
 Measure=Plugin
 Plugin=WebParser
 Url=#UpdateURL#
-RegExp=(?si)^\s*(\d+\.\d+\.\d+)
+; The empty alternative always matches, so an error page (a 404 while the repository
+; is private) gives an empty version instead of a RegExp error in the log.
+RegExp=(?si)^\s*(\d+\.\d+\.\d+|)
 StringIndex=1
 UpdateRate=3600
 FinishAction=[!EnableMeasure MeasureCompareVersion][!UpdateMeasure MeasureCompareVersion]

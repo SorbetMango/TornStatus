@@ -20,7 +20,8 @@ local BOOSTER_CD = 86400
 local MEDICAL_CD = 21600
 local RESYNC_DELAY = 3
 local LANDING_BLINK_WINDOW = 180
-local CAPTAIN_WINDOW = 30
+-- The landing chime plays this many seconds before landing
+local CHIME_WINDOW = 30
 -- Drugs can't be used before the cooldown hits zero, so the icon only starts
 -- glowing (halfway) for the last hour and glows fully once it is ready.
 -- Booster and medical can be used while cooling down: they glow from half way.
@@ -144,7 +145,6 @@ local function renderStat(vars, prefix, stat, elapsed, full, mid, idle)
     end
     local range = M.formatNumber(cur) .. ' / ' .. M.formatNumber(max)
     vars[prefix .. 'StatusColor'] = color
-    vars[prefix .. 'Text'] = M.formatNumber(cur) .. '/' .. M.formatNumber(max)
     if cur >= max or left <= 0 then
         vars[prefix .. 'Tooltip'] = range
     else
@@ -152,7 +152,7 @@ local function renderStat(vars, prefix, stat, elapsed, full, mid, idle)
     end
 end
 
-local function renderCooldown(vars, prefix, label, left, ready, mid, midBelow, idle, text)
+local function renderCooldown(vars, prefix, label, left, ready, mid, midBelow, idle)
     local color = idle
     if left <= 0 then
         color = ready
@@ -161,20 +161,16 @@ local function renderCooldown(vars, prefix, label, left, ready, mid, midBelow, i
     end
     vars[prefix .. 'StatusColor'] = color
     if left <= 0 then
-        vars[prefix .. 'Time'] = 'READY'
-        vars[prefix .. 'ValColor'] = color
         vars[prefix .. 'Tooltip'] = label .. ': Ready'
     else
-        vars[prefix .. 'Time'] = M.formatHMS(left)
-        vars[prefix .. 'ValColor'] = text
         vars[prefix .. 'Tooltip'] = label .. ' CD#CRLF#' .. M.formatHMS(left)
     end
 end
 
-local function hideProgress(vars)
-    vars.HideTravel = '1'
+-- Hides the hospital/jail progress bar and the plane with its contrail.
+local function hideRoute(vars)
+    vars.HideProgress = '1'
     vars.HideTravelIcon = '1'
-    vars.HideTravelBg = '1'
     vars.HideTravelTrail = '1'
     vars.TravelPct = 0
     vars.TravelIsReturning = 0
@@ -190,13 +186,9 @@ end
 
 local function showCountdown(vars, title, color, pct)
     setTitle(vars, title, color, '700', '11')
-    vars.HideTravel = '0'
-    vars.HideTravelIcon = '1'
-    vars.HideTravelBg = '0'
-    vars.HideTravelTrail = '1'
-    vars.TravelPct = pct
-    vars.TravelIsReturning = 0
-    vars.TravelColor = color
+    vars.HideProgress = '0'
+    vars.ProgressPct = pct
+    vars.ProgressColor = color
     vars.TravelTooltip = title
 end
 
@@ -277,6 +269,13 @@ local function planeColor(left, now, normal)
     return now % 2 == 0 and BLINK_WHITE or BLINK_RED
 end
 
+-- The contrail fades from transparent to the plane's theme color.
+local function trailColors(vars, pal)
+    local rgb = string.match(pal.travel, '^(%d+,%d+,%d+)')
+    vars.TrailColorStart = rgb .. ',0'
+    vars.TrailColorEnd = rgb .. ',255'
+end
+
 local function travelTooltip(dest, left, eta)
     return 'Traveling to ' .. dest .. '#CRLF#' .. M.formatHMS(left) .. ' left, ETA ' .. eta
 end
@@ -300,7 +299,7 @@ local function renderStatus(s, vars, serverNow, elapsed, pal, opts)
     if state == 'HOSPITAL' then s.maxHospital = math.max(s.maxHospital, stateLeft) end
     if state == 'JAIL' then s.maxJail = math.max(s.maxJail, stateLeft) end
 
-    hideProgress(vars)
+    hideRoute(vars)
 
     if travelLeft > 0 then
         local total = (tonumber(u.travel.timestamp) or 1) - (tonumber(u.travel.departed) or 0)
@@ -310,14 +309,13 @@ local function renderStatus(s, vars, serverNow, elapsed, pal, opts)
         local title = 'To ' .. dest .. '  ' .. timeStr
         if not opts.compact then title = 'Traveling to ' .. dest .. '  ' .. timeStr .. ' (ETA: ' .. eta .. ')' end
         setTitle(vars, title, pal.travel, '700')
+        -- hidePlane: the plane widget is on, and draws the plane and the contrail itself.
         vars.HideTravelIcon = opts.hidePlane and '1' or '0'
-        vars.HideTravelTrail = opts.hideTrail and '1' or '0'
+        vars.HideTravelTrail = (opts.hideTrail or opts.hidePlane) and '1' or '0'
         vars.TravelPct = math.min(100, math.max(0, ((total - travelLeft) / total) * 100))
         vars.TravelIsReturning = (dest == 'Torn' or dest == 'Torn City') and 1 or 0
         vars.TravelColor = planeColor(travelLeft, serverNow, pal.travel)
-        local rgb = string.match(pal.travel, '^(%d+,%d+,%d+)')
-        vars.TrailColorStart = rgb .. ',0'
-        vars.TrailColorEnd = rgb .. ',255'
+        trailColors(vars, pal)
         vars.TravelTooltip = travelTooltip(dest, travelLeft, eta)
     elseif state == 'HOSPITAL' and stateLeft > 0 then
         local pct = s.maxHospital > 0 and (stateLeft / s.maxHospital) * 100 or 0
@@ -402,7 +400,7 @@ end
 
 -- ------------------------------------------------------------
 --  Main view: state + clock -> skin variables
---  opts: palette, text (value color), compact, hideTrail, hidePlane, syncWarnAfter, clock
+--  opts: palette, compact, hideTrail, hidePlane, syncWarnAfter, clock
 -- ------------------------------------------------------------
 
 function M.view(s, now, opts)
@@ -411,7 +409,7 @@ function M.view(s, now, opts)
     local info = { events = {}, forceSync = false, factionFast = false, approach = false }
 
     if not s.user then
-        hideProgress(vars)
+        hideRoute(vars)
         if s.noKey then
             local hint = opts.compact and 'No API key: see Settings' or 'No API key - right-click > Open Settings'
             setTitle(vars, hint, pal.error, '700')
@@ -449,7 +447,7 @@ function M.view(s, now, opts)
 
     if s.error then
         -- Data below is stale but still useful; the title must say so.
-        hideProgress(vars)
+        hideRoute(vars)
         setTitle(vars, 'API ERROR: ' .. s.error, pal.error, '700')
     end
 
@@ -460,19 +458,18 @@ function M.view(s, now, opts)
 
     renderNotifications(vars, u.notifications, pal)
 
-    local text = opts.text or '255,255,255,255'
     local drugLeft = secondsLeft(u.cooldowns.drug, elapsed)
     local boostLeft = secondsLeft(u.cooldowns.booster, elapsed)
     local medLeft = secondsLeft(u.cooldowns.medical, elapsed)
     local boostMax = boostLeft > BOOSTER_CD and BOOSTER_CD * 2 or BOOSTER_CD
-    renderCooldown(vars, 'Drug', 'Drug', drugLeft, pal.drugReady, pal.drugMid, DRUG_MID_BELOW, pal.idle, text)
-    renderCooldown(vars, 'Boost', 'Booster', boostLeft, pal.boostReady, pal.boostMid, boostMax / 2, pal.idle, text)
-    renderCooldown(vars, 'Med', 'Medical', medLeft, pal.medReady, pal.medMid, MEDICAL_CD / 2, pal.idle, text)
+    renderCooldown(vars, 'Drug', 'Drug', drugLeft, pal.drugReady, pal.drugMid, DRUG_MID_BELOW, pal.idle)
+    renderCooldown(vars, 'Boost', 'Booster', boostLeft, pal.boostReady, pal.boostMid, boostMax / 2, pal.idle)
+    renderCooldown(vars, 'Med', 'Medical', medLeft, pal.medReady, pal.medMid, MEDICAL_CD / 2, pal.idle)
 
     timers.drug, timers.booster, timers.medical = drugLeft, boostLeft, medLeft
-    -- True once per flight, on the view that crosses into the captain's window.
+    -- True once per flight, on the view that crosses into the chime's window.
     local prevTravel = s.prevTimers and s.prevTimers.travel or 0
-    info.approach = prevTravel > CAPTAIN_WINDOW and timers.travel > 0 and timers.travel <= CAPTAIN_WINDOW
+    info.approach = prevTravel > CHIME_WINDOW and timers.travel > 0 and timers.travel <= CHIME_WINDOW
     info.events = detectEvents(s, timers, now, dest)
 
     if s.resyncAt and now >= s.resyncAt then
@@ -487,22 +484,26 @@ end
 --  Plane widget: cached user.json -> skin variables
 -- ------------------------------------------------------------
 
-function M.planeView(data, now, pal)
+-- hideTrail: ShowTravelTrail=0, the plane flies without its contrail.
+function M.planeView(data, now, pal, hideTrail)
     local travel = data.travel or {}
     local arrival = tonumber(travel.timestamp) or 0
     local departed = tonumber(travel.departed) or 0
     local dest = travel.destination or 'UNKNOWN'
     if arrival <= now or arrival <= departed then
-        return { HideTravelIcon = '1' }
+        return { HideTravelIcon = '1', HideTravelTrail = '1' }
     end
     local total = arrival - departed
-    return {
+    local vars = {
         HideTravelIcon = '0',
+        HideTravelTrail = hideTrail and '1' or '0',
         TravelPct = math.min(100, math.max(0, ((total - (arrival - now)) / total) * 100)),
         TravelIsReturning = (dest == 'Torn' or dest == 'Torn City') and 1 or 0,
         TravelColor = planeColor(arrival - now, now, pal.travel),
         TravelTooltip = travelTooltip(dest, arrival - now, os.date('%H:%M', arrival)),
     }
+    trailColors(vars, pal)
+    return vars
 end
 
 -- ------------------------------------------------------------

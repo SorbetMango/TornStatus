@@ -19,9 +19,9 @@ It runs as several Rainmeter "configs" (windows):
 
 | Config | File | What it is |
 | :--- | :--- | :--- |
-| Status bars | `StatusBar/{Auto,Medium,Large,Small}/*.ini` | The main bar. The only windows that call the API. |
-| Plane widget | `StatusBar/Plane/StatusBarPlane.ini` | Only the travel plane, always on top. Reads the cache. |
-| Overview popup | `Popups/TemplatePopup/TemplatePopup.ini` | Name, level, status, energy/nerve/life/happy. Reads the cache. |
+| Status bars | `StatusBar/{Auto,Small}/*.ini` | The main bar: Auto fits the monitor it sits on. The only windows that call the API. |
+| Plane widget | `StatusBar/Plane/StatusBarPlane.ini` | Only the travel plane and its contrail, always on top. Reads the cache. |
+| Overview popup | `Popups/Overview/Overview.ini` | Name, level, status, energy/nerve/life/happy. Reads the cache. |
 | Toast | `Popups/Toast/Toast.ini` | Short notification window, opened by the bar script. |
 | Settings | `Settings/Settings.ini` | API key, widgets, theme, scale, notifications, plane look. Checks GitHub for updates. |
 | Test bars / Test Studio | `Test/`, `TestController/` | Fixture-driven bars and unit tests. Not packaged. |
@@ -37,6 +37,7 @@ TornStatus/
 │   ├── SystemVariables.inc     # Version, update URL, fonts, cache file path.
 │   ├── Images/<style>/         # Plane looks: plane_0.png (out), plane_1.png (back), style.inc
 │   ├── Sounds/chime.wav        # Cabin chime 30 seconds before landing
+│   ├── Themes/<name>.inc       # Frame and text colors of each theme (ThemeMode picks one)
 │   ├── Include/
 │   │   ├── BarBase.inc         # [Rainmeter] options + includes of every real bar
 │   │   ├── TornAPI.inc         # The two WebParser measures (the API calls) + script measure
@@ -44,16 +45,18 @@ TornStatus/
 │   │   ├── BarIcons.inc        # X positions of the right-hand icons
 │   │   ├── BarCommon.inc       # All meters of the bar (UTF-16 LE)
 │   │   ├── PlaneRoute.inc      # Route geometry, plane size, plane style include
-│   │   ├── PlaneMeter.inc      # The plane meter (shared by bars and the plane widget)
-│   │   ├── DialogStyles.inc    # Look of Settings
+│   │   ├── PlaneMeter.inc      # Contrail and plane meters (shared by bars and the plane widget)
+│   │   ├── DialogStyles.inc    # Look of Settings and the tip window
 │   │   └── Updater.inc         # Version check (Settings only)
 │   └── Lua/
 │       ├── TornCore.lua        # ALL logic. Pure Lua 5.1, no Rainmeter access. Start here.
 │       ├── TornParser.lua      # Bar script: reads WebParser, writes cache, sets variables
-│       ├── TornThemes.lua      # Every color of every theme
-│       ├── TornLinks.lua       # Torn page URLs and how they are opened
+│       ├── TornThemes.lua      # Status colors of every theme
+│       ├── TornLinks.lua       # Torn page URLs, how they open, tooltip and page of every meter
+│       ├── TornTip.lua         # Tooltips of the bars, bar side
+│       ├── TornTipWindow.lua   # Tooltip window script (Popups/Tip)
 │       ├── TornPlane.lua       # Plane widget script
-│       ├── TornPopup.lua       # Overview popup script
+│       ├── TornOverview.lua    # Overview popup script
 │       ├── TornSettings.lua    # Settings window script
 │       └── json.lua            # rxi/json.lua
 ├── StatusBar/…, Popups/…, Settings/   # Thin .ini wrappers (UTF-16 LE)
@@ -67,7 +70,7 @@ How a bar is assembled, for example `StatusBarAuto.ini`:
 
 ```text
 StatusBarAuto.ini
- └─ BarBase.inc ─ UserVariables.inc, SystemVariables.inc, TornVars.inc, TornAPI.inc
+ └─ BarBase.inc ─ UserVariables.inc, Themes/<ThemeMode>.inc, SystemVariables.inc, TornVars.inc, TornAPI.inc
  └─ BarIcons.inc ─ BarCommon.inc ─ PlaneRoute.inc ─ Images/<PlaneStyle>/style.inc
                                 └─ PlaneMeter.inc
 ```
@@ -97,7 +100,7 @@ A bar wrapper only sets `Scale`, `Width` and, for the Small bar, `CompactTitle=1
                     Meters in BarCommon.inc read #Variables# (DynamicVariables=1)
 
  cache file ──read──> TornPlane.lua (every 5 s)  -> TornCore.planeView
-            ──read──> TornPopup.lua (every few s) -> TornCore.popupView
+            ──read──> TornOverview.lua (every few s) -> TornCore.popupView
 ```
 
 Key design rule: **TornCore.lua never touches Rainmeter.** API data goes in, a flat table
@@ -227,7 +230,9 @@ Small bar the war and chain text move into the title tooltip.
 
 **Travel plane**: moves along the bar from left to right when flying out and from right to
 left when flying home. In the last 3 minutes it blinks white/red every second. At 30 s
-before landing `chime.wav` is played once (if `NotifyCaptain=1`).
+before landing `chime.wav` is played once (if `NotifyChime=1`). With the plane widget on,
+the widget draws the plane and the contrail and the bars hide both (`ShowBarPlane=0`), so
+the two can't drift apart.
 
 **Notifications** (`detectEvents`): when a timer goes from > 0 to 0, an event is raised:
 `Landed in <place>` / `Back in Torn City`, `Out of hospital`, `Out of jail`,
@@ -235,9 +240,9 @@ before landing `chime.wav` is played once (if `NotifyCaptain=1`).
 `%WINDIR%\Media\notify.wav` (`NotifySound`).
 
 **Tooltips**: the bars don't use `ToolTipText`, because Windows puts a tooltip under the
-cursor, on the monitor below a bar on the bottom edge. Each meter's `MouseOverAction` calls
-`ShowTip('<Var>Tooltip', '#CURRENTSECTION#')` on `#LinkMeasure#` and `MouseLeaveAction`
-calls `HideTip()`. `TornTip.lua` (bar side) sends the text and position to the hidden
+cursor, on the monitor below a bar on the bottom edge. Each meter uses `StyleLink`, whose
+actions call `ShowTip`, `HideTip` and `Click` on `#LinkMeasure#` with the meter's name
+(`#CURRENTSECTION#`); `TornLinks.meters` maps the name to its tooltip variable and page. `TornTip.lua` (bar side) sends the text and position to the hidden
 `Popups\Tip` window (`TornTipWindow.lua`), which sizes itself to the text, goes above the bar
 when the bar is in the lower half of its monitor (`[$DisplayWorkArea...]`, Rainmeter 5; on
 Rainmeter 4 `PlaneUp` decides) and stays inside the monitor's work area. The bar resends the
@@ -252,13 +257,14 @@ tooltips.
 | Group | Variables |
 | :--- | :--- |
 | Title | `StatusTitleText`, `StatusTitleColor`, `StatusTitleWeight`, `StatusFontSize` |
-| Travel / progress | `HideTravel`, `HideTravelBg`, `HideTravelIcon`, `HideTravelTrail`, `TravelPct`, `TravelIsReturning`, `TravelColor`, `TravelTooltip`, `TrailColorStart`, `TrailColorEnd` |
+| Travel | `HideTravelIcon`, `HideTravelTrail`, `TravelPct`, `TravelIsReturning`, `TravelColor`, `TravelTooltip` (also the title's tooltip), `TrailColorStart`, `TrailColorEnd` |
+| Hospital / jail bar | `HideProgress`, `ProgressPct`, `ProgressColor` |
 | Sync | `SyncIconColor`, `SyncTooltip` |
 | Cash | `CashOnHand` |
 | War | `RwIcon`, `RwText`, `RwTooltip`, `DrugLink` |
 | Chain | `ChainIcon`, `ChainText`, `ChainTooltip`, `ChainColor` |
-| Energy / Nerve | `EnergyText`, `EnergyStatusColor`, `EnergyTooltip`, same with `Nerve` |
-| Cooldowns | `DrugTime`, `DrugStatusColor`, `DrugValColor`, `DrugTooltip`, same with `Med`, `Boost` |
+| Energy / Nerve | `EnergyStatusColor`, `EnergyTooltip`, same with `Nerve` |
+| Cooldowns | `DrugStatusColor`, `DrugTooltip`, same with `Med`, `Boost` |
 | Unread | `MessagesColor`, `MessagesTooltip`, `EventsCircleColor`, `EventsExclColor`, `EventsTooltip` |
 
 The second return value of `view` is `info = { events, forceSync, factionFast, approach }`.
@@ -271,7 +277,7 @@ The second return value of `view` is `info = { events, forceSync, factionFast, a
 
 | Key | Page | Clicked from |
 | :--- | :--- | :--- |
-| `travel` | `page.php?sid=travel` | Title, plane, progress bar |
+| `travel` | `page.php?sid=travel` | Title, plane, contrail |
 | `stocks` | `stockexchange.php` | Cash |
 | `war` | `factions.php?step=your#/war/rank` | War icon/text |
 | `chain` | `factions.php?step=your#/war/chain` | Chain icon/text |
@@ -314,15 +320,14 @@ without Rainmeter, call the endpoints from section 4.1 directly.
 | :--- | :--- |
 | `APIKey` | Torn API key (Limited). Stays empty in git |
 | `BgAlpha` | Background opacity 0–255 |
-| `ScaleAuto`, `ScaleMedium`, `ScaleSmall`, `ScaleLarge`, `ScalePlane` | Per-window UI scale (1.0–1.5) |
-| `ShowTravelTrail`, `ShowBarPlane` | Contrail and plane on the bars |
+| `ScaleAuto`, `ScaleSmall`, `ScalePlane` | Per-window UI scale (1.0–1.5) |
+| `ShowTravelTrail`, `ShowBarPlane` | Contrail on/off; 0 = the plane widget draws the plane and contrail instead of the bars |
 | `PlaneMove` | 1 = plane widget can be dragged (no click-through) |
 | `PlaneUp` | 1 = plane above the text (bar on the bottom edge), 0 = below. Bars only, the plane widget ignores it |
 | `PlaneStyle` | Folder in `@Resources/Images` (`classic`, `torn`) |
-| `NotifyToast`, `NotifySound`, `NotifyCaptain` | Notification switches |
+| `NotifyToast`, `NotifySound`, `NotifyChime` | Notification switches |
 | `TornAppId` (+ optional `TornAppProfile`, `TornAppExe`) | Open links in a Chrome app |
-| `ThemeMode` | `Dark`, `Light`, `Mono`, `MonoWhite` |
-| `BgColor` … `RwOurColor` | Theme surface colors, written by Settings from `TornThemes.surfaces` |
+| `ThemeMode` | `Dark`, `Light`, `Mono`, `MonoWhite`: the file in `@Resources/Themes` with the frame and text colors |
 
 Status colors (energy, travel, cooldowns, …) are not in this file: they come from
 `TornThemes.palettes` and are applied by `TornCore`.
@@ -363,7 +368,7 @@ Status colors (energy, travel, cooldowns, …) are not in this file: they come f
 3. **Logic**: port `TornCore.lua`: `applyUser`, `applyFaction`, `view`. It is about 500
    lines of plain Lua with no dependencies; the unit tests in `Test/Unit/tests.lua` describe
    its expected behavior and can be translated as acceptance tests.
-4. **Colors**: copy the palettes from `TornThemes.lua`.
+4. **Colors**: copy the palettes from `TornThemes.lua` and `@Resources/Themes`.
 5. **Links**: copy the table in section 6.
 6. **Events**: compare timers between ticks to raise "landed / out of hospital / cooldown
    over" notifications, and refresh the data 3 s after travel/hospital/jail ends.

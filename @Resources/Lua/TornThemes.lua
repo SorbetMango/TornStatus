@@ -1,7 +1,6 @@
 -- ============================================================
---  TornStatus - theme data (single source of truth for colors)
---  surface: values written to UserVariables.inc by the Settings window
---  palette: status colors used by TornCore when rendering the bars
+--  TornStatus - status colors of the themes, used by TornCore when rendering
+--  the bars. Frame and text colors are in @Resources\Themes\<name>.inc.
 --  Keep this file ASCII: Rainmeter reads non-BOM scripts as ANSI.
 -- ============================================================
 local M = {}
@@ -76,67 +75,8 @@ M.palettes = {
     monowhite = mono('255,255,255,255', '190,190,190,255', '255,255,255,80', '0,0,0,0', '0,0,0,255'),
 }
 
--- Literal #*Var*# survives SKIN:Bang and lands in the file as #Var#.
-local ALPHA = '#*BgAlpha*#'
-
-M.surfaces = {
-    Dark = {
-        BgColor = '9,10,12,' .. ALPHA,
-        SurfaceCard = '19,20,24,' .. ALPHA,
-        SurfaceElevated = '24,26,31,' .. ALPHA,
-        SurfaceBorder = '255,255,255,(' .. ALPHA .. '*20/255)',
-        Hairline = '255,255,255,(' .. ALPHA .. '*10/255)',
-        TextWhite = '240,245,255,255',
-        TextDim = '100,116,139,255',
-        TextMuted = '71,85,105,255',
-        CashColor = '124,179,66,255',
-        TravelBarBgColor = '255,255,255,10',
-        RwEnemyColor = '239,68,68,255',
-        RwOurColor = '74,222,128,255',
-    },
-    Light = {
-        BgColor = '240,240,240,' .. ALPHA,
-        SurfaceCard = '255,255,255,' .. ALPHA,
-        SurfaceElevated = '245,245,245,' .. ALPHA,
-        SurfaceBorder = '0,0,0,(' .. ALPHA .. '*20/255)',
-        Hairline = '0,0,0,(' .. ALPHA .. '*10/255)',
-        TextWhite = '15,20,25,255',
-        TextDim = '70,80,95,255',
-        TextMuted = '120,130,145,255',
-        CashColor = '34,139,34,255',
-        TravelBarBgColor = '0,0,0,20',
-        RwEnemyColor = '239,68,68,255',
-        RwOurColor = '74,222,128,255',
-    },
-    Mono = {
-        BgColor = '220,224,230,' .. ALPHA,
-        SurfaceCard = '232,235,240,' .. ALPHA,
-        SurfaceElevated = '220,224,230,' .. ALPHA,
-        SurfaceBorder = '0,0,0,(' .. ALPHA .. '*35/255)',
-        Hairline = '0,0,0,(' .. ALPHA .. '*20/255)',
-        TextWhite = '0,0,0,255',
-        TextDim = '100,100,100,255',
-        TextMuted = '160,160,160,255',
-        CashColor = '0,0,0,255',
-        TravelBarBgColor = '0,0,0,30',
-        RwEnemyColor = '128,128,128,255',
-        RwOurColor = '0,0,0,255',
-    },
-    MonoWhite = {
-        BgColor = '15,17,21,' .. ALPHA,
-        SurfaceCard = '20,22,28,' .. ALPHA,
-        SurfaceElevated = '30,34,42,' .. ALPHA,
-        SurfaceBorder = '255,255,255,(' .. ALPHA .. '*35/255)',
-        Hairline = '255,255,255,(' .. ALPHA .. '*20/255)',
-        TextWhite = '255,255,255,255',
-        TextDim = '180,180,180,255',
-        TextMuted = '140,140,140,255',
-        CashColor = '255,255,255,255',
-        TravelBarBgColor = '255,255,255,30',
-        RwEnemyColor = '160,160,160,255',
-        RwOurColor = '255,255,255,255',
-    },
-}
+-- Theme names, as in ThemeMode and the files in @Resources\Themes (frame and text colors)
+M.names = { 'Dark', 'Light', 'Mono', 'MonoWhite' }
 
 function M.normalize(mode)
     local name = string.lower(mode or 'dark')

@@ -9,7 +9,7 @@ local userMeasure, factionMeasure
 local state, opts
 local lastUserJson, lastFactionJson = '', ''
 local lastFactionPoll = 0
-local notifyToast, notifySound, notifyCaptain = false, false, false
+local notifyToast, notifySound, notifyChime = false, false, false
 local toastConfig = 'TornStatus\\Popups\\Toast'
 local pendingToast
 local sent = {}
@@ -40,14 +40,13 @@ function Initialize()
     state = core.newState()
     opts = {
         palette = themes.palette(SKIN:GetVariable('ThemeMode')),
-        text = SKIN:GetVariable('TextWhite'),
         compact = SKIN:GetVariable('CompactTitle') == '1',
         hideTrail = SKIN:GetVariable('ShowTravelTrail') == '0',
         hidePlane = SKIN:GetVariable('ShowBarPlane') == '0',
     }
     notifyToast = SKIN:GetVariable('NotifyToast') == '1'
     notifySound = SKIN:GetVariable('NotifySound') == '1'
-    notifyCaptain = SKIN:GetVariable('NotifyCaptain') ~= '0'
+    notifyChime = SKIN:GetVariable('NotifyChime') ~= '0'
 
     local key = SKIN:GetVariable('APIKey') or ''
     if not string.find(key, '%S') then
@@ -104,13 +103,19 @@ local function Notify(events)
     end
 end
 
--- Called by the mouse actions of the bars, see LinkMeasure.
-function Open(key)
-    SKIN:Bang(links.command(key, linkOpts))
+local function GetVariable(name) return SKIN:GetVariable(name) end
+
+-- Mouse actions of the bar meters (StyleLink, see LinkMeasure): the meter's name
+-- picks its tooltip and page in TornLinks.meters. Tooltips: see TornTip.lua.
+function Click(meter)
+    local page = links.meterPage(meter, GetVariable)
+    if page then SKIN:Bang(links.command(page, linkOpts)) end
 end
 
--- Mouse over and leave actions of the bars: see TornTip.lua.
-function ShowTip(var, meter) tip.show(var, meter) end
+function ShowTip(meter)
+    local entry = links.meters[meter]
+    if entry then tip.show(entry.tip, meter) end
+end
 function HideTip() tip.hide() end
 
 function Update()
@@ -132,7 +137,7 @@ function Update()
     for var, val in pairs(vars) do Send(var, val) end
     tip.update()
     Notify(info.events)
-    if info.approach and notifyCaptain then
+    if info.approach and notifyChime then
         SKIN:Bang('[Play "' .. SKIN:GetVariable('@') .. 'Sounds\\chime.wav"]')
     end
 
