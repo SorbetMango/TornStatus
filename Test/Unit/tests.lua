@@ -498,6 +498,56 @@ local function run(paths, log)
         eq(eventsAt(s, 11).events[1], 'Back in Torn City')
     end)
 
+    -- Reminders -------------------------------------------------
+    local function remindersAt(s, offset, o)
+        local _, info = core.view(s, NOW + offset, o or opts('Dark', { abroadAfter = 300, cashAbove = 20000000 }))
+        return info.reminders
+    end
+    test('abroad reminder after five minutes, then every five minutes', function()
+        local s = stateWith(function(u) u.status = { state = 'Abroad', description = 'In China', ['until'] = 0 } end)
+        eq(#remindersAt(s, 0), 0)
+        eq(#remindersAt(s, 299), 0)
+        eq(remindersAt(s, 300)[1], 'Still in China after 5m')
+        eq(#remindersAt(s, 301), 0)
+        eq(remindersAt(s, 600)[1], 'Still in China after 10m')
+    end)
+    test('abroad reminder is off at 0 and stops when flying home', function()
+        local s = stateWith(function(u) u.status = { state = 'Abroad', description = 'In China', ['until'] = 0 } end)
+        eq(#remindersAt(s, 0, opts('Dark', { abroadAfter = 0 })), 0)
+        eq(#remindersAt(s, 400, opts('Dark', { abroadAfter = 0 })), 0)
+        local flying = stateWith(function(u)
+            u.status = { state = 'Traveling', description = 'Returning to Torn from China', ['until'] = 0 }
+            u.travel = { destination = 'Torn', time_left = 900, timestamp = NOW + 900, departed = NOW - 100 }
+        end)
+        eq(#remindersAt(flying, 0), 0)
+        eq(#remindersAt(flying, 400), 0)
+    end)
+    test('cash reminder in Torn above the limit, repeating', function()
+        local s = stateWith(function(u) u.money_onhand = 25000000 end)
+        eq(remindersAt(s, 0)[1], '$25,000,000 on hand in Torn')
+        eq(#remindersAt(s, 1), 0)
+        eq(#remindersAt(s, 299), 0)
+        eq(#remindersAt(s, 300), 1)
+    end)
+    test('no cash reminder below the limit, abroad or in flight', function()
+        local poor = stateWith(function(u) u.money_onhand = 20000000 end)
+        eq(#remindersAt(poor, 0), 0)
+        local abroad = stateWith(function(u)
+            u.money_onhand = 25000000
+            u.status = { state = 'Abroad', description = 'In China', ['until'] = 0 }
+        end)
+        eq(#remindersAt(abroad, 0, opts('Dark', { cashAbove = 20000000 })), 0)
+        local flying = stateWith(function(u)
+            u.money_onhand = 25000000
+            u.status = { state = 'Traveling', description = 'Traveling to China', ['until'] = 0 }
+            u.travel = { destination = 'China', time_left = 900, timestamp = NOW + 900, departed = NOW - 100 }
+        end)
+        eq(#remindersAt(flying, 0), 0)
+        -- Off at 0
+        local rich = stateWith(function(u) u.money_onhand = 25000000 end)
+        eq(#remindersAt(rich, 0, opts('Dark', { cashAbove = 0 })), 0)
+    end)
+
     -- Plane widget ----------------------------------------------
     test('plane widget tracks progress from absolute times', function()
         local pal = themes.palette('Dark')

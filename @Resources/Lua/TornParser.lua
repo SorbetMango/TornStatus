@@ -44,6 +44,11 @@ function Initialize()
         hideTrail = SKIN:GetVariable('ShowTravelTrail') == '0',
         hidePlane = SKIN:GetVariable('ShowBarPlane') == '0',
     }
+    -- Reminders: abroad for too long, much cash on hand in Torn (NotifyReminders)
+    if SKIN:GetVariable('NotifyReminders') ~= '0' then
+        opts.abroadAfter = (tonumber(SKIN:GetVariable('AbroadAlertMinutes')) or 0) * 60
+        opts.cashAbove = tonumber(SKIN:GetVariable('CashAlertAbove')) or 0
+    end
     notifyToast = SKIN:GetVariable('NotifyToast') == '1'
     notifySound = SKIN:GetVariable('NotifySound') == '1'
     notifyChime = SKIN:GetVariable('NotifyChime') ~= '0'
@@ -91,16 +96,14 @@ local function PollFaction(now)
     end
 end
 
-local function Notify(events)
-    if #events == 0 then return end
+-- Messages go to the toast (NotifyToast); sound: a .wav to play, or nil.
+local function Notify(messages, sound)
+    if #messages == 0 then return end
     if notifyToast then
-        pendingToast = table.concat(events, ' / ')
+        pendingToast = table.concat(messages, ' / ')
         SKIN:Bang('!ActivateConfig', toastConfig, 'Toast.ini')
     end
-    if notifySound then
-        local sound = (os.getenv('WINDIR') or 'C:\\Windows') .. '\\Media\\notify.wav'
-        SKIN:Bang('[Play "' .. sound .. '"]')
-    end
+    if sound then SKIN:Bang('[Play "' .. sound .. '"]') end
 end
 
 local function GetVariable(name) return SKIN:GetVariable(name) end
@@ -136,7 +139,8 @@ function Update()
     local vars, info = core.view(state, now, opts)
     for var, val in pairs(vars) do Send(var, val) end
     tip.update()
-    Notify(info.events)
+    Notify(info.events, notifySound and ((os.getenv('WINDIR') or 'C:\\Windows') .. '\\Media\\notify.wav'))
+    Notify(info.reminders, SKIN:GetVariable('@') .. 'Sounds\\alert.wav')
     if info.approach and notifyChime then
         SKIN:Bang('[Play "' .. SKIN:GetVariable('@') .. 'Sounds\\chime.wav"]')
     end

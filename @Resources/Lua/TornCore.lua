@@ -26,6 +26,8 @@ local CHIME_WINDOW = 30
 -- glowing (halfway) for the last hour and glows fully once it is ready.
 -- Booster and medical can be used while cooling down: they glow from half way.
 local DRUG_MID_BELOW = 3600
+-- Reminders (abroad too long, much cash on hand in Torn) repeat this often
+local REMIND_EVERY = 300
 local BLINK_WHITE = '255,255,255,255'
 local BLINK_RED = '239,68,68,255'
 
@@ -398,15 +400,54 @@ local function renderNotifications(vars, notifications, pal)
     end
 end
 
+-- A reminder is due after `after` seconds of its condition, then every
+-- REMIND_EVERY seconds while it lasts. Returns the seconds it has lasted when
+-- due, nil otherwise. s.remind keeps, per key, when the condition started.
+local function reminderDue(s, key, active, now, after)
+    s.remind = s.remind or {}
+    local r = s.remind[key]
+    if not active then
+        s.remind[key] = nil
+        return nil
+    end
+    if not r then
+        r = { since = now, next = now + after }
+        s.remind[key] = r
+    end
+    if now < r.next then return nil end
+    r.next = now + REMIND_EVERY
+    return now - r.since
+end
+
+-- opts.abroadAfter: seconds abroad before the first reminder (0 or nil = off).
+-- opts.cashAbove: cash on hand in Torn that is worth a reminder (0 or nil = off).
+local function reminders(s, u, travelLeft, now, opts)
+    local list = {}
+    local state = string.upper(u.state)
+    local after = tonumber(opts.abroadAfter) or 0
+    local lasted = reminderDue(s, 'abroad', after > 0 and state == 'ABROAD' and travelLeft <= 0, now, after)
+    if lasted then
+        local place = string.match(u.stateDesc, '^In (.+)$') or 'abroad'
+        list[#list + 1] = 'Still in ' .. place .. ' after ' .. M.formatHM(lasted)
+    end
+    local limit = tonumber(opts.cashAbove) or 0
+    local rich = limit > 0 and state == 'OKAY' and travelLeft <= 0 and u.money > limit
+    if reminderDue(s, 'cash', rich, now, 0) then
+        list[#list + 1] = '$' .. M.formatNumber(u.money) .. ' on hand in Torn'
+    end
+    return list
+end
+
 -- ------------------------------------------------------------
 --  Main view: state + clock -> skin variables
---  opts: palette, compact, hideTrail, hidePlane, syncWarnAfter, clock
+--  opts: palette, compact, hideTrail, hidePlane, syncWarnAfter, clock,
+--        abroadAfter, cashAbove
 -- ------------------------------------------------------------
 
 function M.view(s, now, opts)
     local pal = opts.palette
     local vars = {}
-    local info = { events = {}, forceSync = false, factionFast = false, approach = false }
+    local info = { events = {}, reminders = {}, forceSync = false, factionFast = false, approach = false }
 
     if not s.user then
         hideRoute(vars)
@@ -471,6 +512,7 @@ function M.view(s, now, opts)
     local prevTravel = s.prevTimers and s.prevTimers.travel or 0
     info.approach = prevTravel > CHIME_WINDOW and timers.travel > 0 and timers.travel <= CHIME_WINDOW
     info.events = detectEvents(s, timers, now, dest)
+    if not s.error then info.reminders = reminders(s, u, timers.travel, now, opts) end
 
     if s.resyncAt and now >= s.resyncAt then
         s.resyncAt = nil

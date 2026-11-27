@@ -16,8 +16,11 @@ ContextTitle2=Toggle Overview Popup
 ContextAction2=[!ToggleConfig "TornStatus\Popups\Overview" "Overview.ini"]
 
 [Variables]
-; Default for settings files older than the PlaneUp option
+; Defaults for settings files older than these options
 PlaneUp=0
+NotifyReminders=1
+AbroadAlertMinutes=5
+CashAlertAbove=20000000
 @IncludeUserVars=#@#UserVariables.inc
 @IncludeTheme=#@#Themes\#ThemeMode#.inc
 @IncludeSysVars=#@#SystemVariables.inc

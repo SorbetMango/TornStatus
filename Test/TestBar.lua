@@ -109,6 +109,10 @@ function Initialize()
         compact = SKIN:GetVariable('CompactTitle') == '1',
         hideTrail = SKIN:GetVariable('ShowTravelTrail') == '0',
     }
+    if SKIN:GetVariable('NotifyReminders') ~= '0' then
+        opts.abroadAfter = (tonumber(SKIN:GetVariable('AbroadAlertMinutes')) or 0) * 60
+        opts.cashAbove = tonumber(SKIN:GetVariable('CashAlertAbove')) or 0
+    end
     Rebuild()
 end
 

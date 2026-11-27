@@ -37,6 +37,7 @@ TornStatus/
 │   ├── SystemVariables.inc     # Version, update URL, fonts, cache file path.
 │   ├── Images/<style>/         # Plane looks: plane_0.png (out), plane_1.png (back), style.inc
 │   ├── Sounds/chime.wav        # Cabin chime 30 seconds before landing
+│   ├── Sounds/alert.wav        # Reminder: abroad too long, much cash in Torn
 │   ├── Themes/<name>.inc       # Frame and text colors of each theme (ThemeMode picks one)
 │   ├── Include/
 │   │   ├── BarBase.inc         # [Rainmeter] options + includes of every real bar
@@ -239,6 +240,12 @@ the two can't drift apart.
 `Drug/Medical/Booster cooldown is over`. They open the toast (`NotifyToast`, closes itself after about 8 s; several events are joined with ` / `) and play
 `%WINDIR%\Media\notify.wav` (`NotifySound`).
 
+**Reminders** (`reminders` in `TornCore`, `info.reminders`): while the state is `Abroad`
+(after `AbroadAlertMinutes`), and while the state is `Okay` in Torn, not flying, with more
+cash on hand than `CashAlertAbove` (right away). Then every 5 minutes while it lasts. They
+open the toast and play `@Resources\Sounds\alert.wav`. `NotifyReminders=0` turns both off,
+0 in either value turns off that one.
+
 **Tooltips**: the bars don't use `ToolTipText`, because Windows puts a tooltip under the
 cursor, on the monitor below a bar on the bottom edge. Each meter uses `StyleLink`, whose
 actions call `ShowTip`, `HideTip` and `Click` on `#LinkMeasure#` with the meter's name
@@ -326,6 +333,7 @@ without Rainmeter, call the endpoints from section 4.1 directly.
 | `PlaneUp` | 1 = plane above the text (bar on the bottom edge), 0 = below. Bars only, the plane widget ignores it |
 | `PlaneStyle` | Folder in `@Resources/Images` (`classic`, `torn`) |
 | `NotifyToast`, `NotifySound`, `NotifyChime` | Notification switches |
+| `NotifyReminders`, `AbroadAlertMinutes`, `CashAlertAbove` | Reminders on/off; minutes abroad (default 5) and cash in Torn (default 20,000,000) worth a reminder, 0 = off |
 | `TornAppId` (+ optional `TornAppProfile`, `TornAppExe`) | Open links in a Chrome app |
 | `ThemeMode` | `Dark`, `Light`, `Mono`, `MonoWhite`: the file in `@Resources/Themes` with the frame and text colors |
 

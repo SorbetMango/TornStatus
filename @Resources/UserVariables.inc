@@ -36,6 +36,13 @@ NotifySound=0
 ; Chime 30 seconds before landing: 1 = on, 0 = off
 NotifyChime=1
 
+; Reminders, with a sound and a toast: 1 = on, 0 = off
+; AbroadAlertMinutes: minutes abroad before the first reminder (then every 5 minutes, 0 = off)
+; CashAlertAbove: cash on hand in Torn worth a reminder every 5 minutes (0 = off)
+NotifyReminders=1
+AbroadAlertMinutes=5
+CashAlertAbove=20000000
+
 ; Open Torn links in an installed Chrome app instead of the default browser.
 ; Copy the id from the app's shortcut (--app-id=...). Leave empty for the default browser.
 TornAppId=

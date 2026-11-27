@@ -21,6 +21,7 @@ A lightweight desktop status bar suite for [Torn City](https://www.torn.com/) pl
 - **Ranked war**: countdown, live score and the opponent's name in the tooltip.
 - **Faction chain**: length, limit and a local countdown that turns urgent under a minute.
 - **Notifications**: optional toast and sound when you land, leave hospital or jail, or a cooldown ends. Unread message and event indicators link straight to Torn.
+- **Reminders** (Settings ➔ Reminders): three quick beeps (`@Resources\Sounds\alert.wav`) and a toast when you stay abroad longer than `AbroadAlertMinutes` (default 5), or hold more than `CashAlertAbove` (default $20,000,000) in cash while in Torn, where you can be mugged. They repeat every 5 minutes until you fly home or bank the money.
 - **Bars for every screen**:
   - **Bar**: fits the width of the monitor it sits on.
   - **Small** (510px): also shortens the title and moves war and chain into its tooltip.
