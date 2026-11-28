@@ -10,10 +10,8 @@
 BarPlaneUp=#PlaneUp#
 TextY=(#PlaneUp# = 1 ? Round(18 * #Scale#) : 0)
 @IncludeRoute=#@#Include\PlaneRoute.inc
-; Left row: text shares a bottom edge so different sizes keep one baseline.
-; Emoji use another font with taller lines, so they get meters of their own.
+; Left row: title, cash, war and chain share a bottom edge and one font size.
 RowBottom=(Round(17 * #Scale#) + #TextY#)
-RowMiddle=(Round(10 * #Scale#) + #TextY#)
 
 ; Tooltip and link of a meter: TornLinks.meters maps the meter's name to both.
 ; A meter's own action (the sync icon's click) replaces the one from the style.
@@ -25,16 +23,6 @@ LeftMouseUpAction=[!CommandMeasure #LinkMeasure# "Click('#CURRENTSECTION#')"]
 [StyleIcon]
 Y=(Round(2 * #Scale#) + #TextY#)
 StringAlign=Center
-FontFace=Segoe UI Emoji
-FontSize=(Round(9 * #Scale#))
-AntiAlias=1
-SolidColor=0,0,0,1
-DynamicVariables=1
-
-[StyleLeftIcon]
-X=(Round(15 * #Scale#))R
-Y=#RowMiddle#
-StringAlign=LeftCenter
 FontFace=Segoe UI Emoji
 FontSize=(Round(9 * #Scale#))
 AntiAlias=1
@@ -129,7 +117,7 @@ Text=🚀
 Meter=String
 MeterStyle=StyleLeftText | StyleLink
 X=(Round(20 * #Scale#))
-FontSize=(Round(#StatusFontSize# * #Scale#))
+FontSize=(Round(9 * #Scale#))
 FontColor=#StatusTitleColor#
 Text=#StatusTitleText#
 InlineSetting=Weight | #StatusTitleWeight#
@@ -138,20 +126,23 @@ InlineSetting=Weight | #StatusTitleWeight#
 Meter=String
 MeterStyle=StyleLeftText | StyleLink
 X=(Round(15 * #Scale#))R
-FontSize=(Round(#StatusFontSize# * #Scale#))
+FontSize=(Round(9 * #Scale#))
 FontColor=#CashColor#
 Text=$#CashOnHand#
 
 [MeterRWIcon]
 Meter=String
-MeterStyle=StyleLeftIcon | StyleLink
+MeterStyle=StyleLeftText | StyleLink
+X=(Round(15 * #Scale#))R
+FontSize=(Round(9 * #Scale#))
+InlineSetting=Weight | 700
 FontColor=#TextDim#
 Text=#RwIcon#
 
 [MeterRWText]
 Meter=String
 MeterStyle=StyleLeftText | StyleLink
-FontSize=(Round(8 * #Scale#))
+FontSize=(Round(9 * #Scale#))
 FontColor=#TextDim#
 Text=#RwText#
 InlineSetting2=Color | #RwEnemyColor#
@@ -161,14 +152,17 @@ InlinePattern3=(?<=vs )([\d,]+)
 
 [MeterChainIcon]
 Meter=String
-MeterStyle=StyleLeftIcon | StyleLink
+MeterStyle=StyleLeftText | StyleLink
+X=(Round(15 * #Scale#))R
+FontSize=(Round(9 * #Scale#))
+InlineSetting=Weight | 700
 FontColor=#ChainColor#
 Text=#ChainIcon#
 
 [MeterChainText]
 Meter=String
 MeterStyle=StyleLeftText | StyleLink
-FontSize=(Round(8 * #Scale#))
+FontSize=(Round(9 * #Scale#))
 FontColor=#ChainColor#
 Text=#ChainText#
 

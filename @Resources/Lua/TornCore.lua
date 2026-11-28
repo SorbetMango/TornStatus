@@ -6,10 +6,9 @@
 -- ============================================================
 local M = {}
 
--- Rainmeter character references, resolved by the String meter.
--- Backslash must stay escaped: Lua 5.1 would turn \x into a plain x.
-local ICON_WAR = '[\\x2694]'
-local ICON_CHAIN = '[\\x26D3]'
+-- Labels of the war and chain, in the bar's own font (emoji came out smaller).
+local LABEL_WAR = 'RW'
+local LABEL_CHAIN = 'CH'
 
 -- Keys of TornLinks.pages
 local LINK_ITEMS = 'item'
@@ -179,15 +178,14 @@ local function hideRoute(vars)
     vars.TravelTooltip = 'Travel'
 end
 
-local function setTitle(vars, text, color, weight, size)
+local function setTitle(vars, text, color, weight)
     vars.StatusTitleText = text
     vars.StatusTitleColor = color
     vars.StatusTitleWeight = weight or '400'
-    vars.StatusFontSize = size or '9'
 end
 
 local function showCountdown(vars, title, color, pct)
-    setTitle(vars, title, color, '700', '11')
+    setTitle(vars, title, color, '700')
     vars.HideProgress = '0'
     vars.ProgressPct = pct
     vars.ProgressColor = color
@@ -223,7 +221,7 @@ local function renderWar(s, vars, serverNow)
             end
         end
     end
-    vars.RwIcon = text ~= '' and ICON_WAR or ''
+    vars.RwIcon = text ~= '' and LABEL_WAR or ''
     vars.RwText = text
     vars.RwTooltip = tooltip
     vars.DrugLink = link
@@ -245,7 +243,7 @@ local function renderChain(s, vars, now, pal)
         return false
     end
     local max = tonumber(chain.max) or 0
-    vars.ChainIcon = ICON_CHAIN
+    vars.ChainIcon = LABEL_CHAIN
     vars.ChainText = M.formatNumber(current) .. '/' .. M.formatNumber(max) .. ' ' .. M.formatDHMS(left)
     vars.ChainTooltip = 'Faction chain#CRLF#Breaks in ' .. M.formatDHMS(left)
     vars.ChainColor = left < 60 and pal.error or pal.chain

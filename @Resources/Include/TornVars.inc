@@ -10,7 +10,6 @@ LinkMeasure=MeasureLuaParser
 StatusTitleText=Connecting to Torn...
 StatusTitleColor=#TextDim#
 StatusTitleWeight=400
-StatusFontSize=9
 HideProgress=1
 ProgressPct=0
 ProgressColor=#ColorHappy#

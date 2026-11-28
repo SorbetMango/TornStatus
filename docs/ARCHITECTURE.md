@@ -225,8 +225,8 @@ All of this lives in `TornCore.view` and its helpers.
 | Events (circle with `!`, drawn as shapes) | `Events*` | highlighted when unread > 0 |
 | ↻ Sync | `Sync*` | grey when fresh, red on stale data/errors; click = refresh |
 
-**Middle**: cash `$1,234,567`; ranked war `⚔ <their score> vs <our score>` (or the
-countdown to its start); chain `⛓ current/max time-left`, red in the last minute. On the
+**Middle**: cash `$1,234,567`; ranked war `RW <their score> vs <our score>` (or the
+countdown to its start); chain `CH current/max time-left`, red in the last minute. On the
 Small bar the war and chain text move into the title tooltip.
 
 **Travel plane**: moves along the bar from left to right when flying out and from right to
@@ -263,7 +263,7 @@ tooltips.
 
 | Group | Variables |
 | :--- | :--- |
-| Title | `StatusTitleText`, `StatusTitleColor`, `StatusTitleWeight`, `StatusFontSize` |
+| Title | `StatusTitleText`, `StatusTitleColor`, `StatusTitleWeight` |
 | Travel | `HideTravelIcon`, `HideTravelTrail`, `TravelPct`, `TravelIsReturning`, `TravelColor`, `TravelTooltip` (also the title's tooltip), `TrailColorStart`, `TrailColorEnd` |
 | Hospital / jail bar | `HideProgress`, `ProgressPct`, `ProgressColor` |
 | Sync | `SyncIconColor`, `SyncTooltip` |
