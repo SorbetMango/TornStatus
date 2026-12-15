@@ -200,6 +200,32 @@ local function run(paths, log)
         eq(vars.HideTravelIcon, '1')
         eq(vars.HideTravelTrail, '1')
     end)
+    test('in flight the plane has the row to itself, with the countdown on the left', function()
+        local s = stateWith(function(u)
+            u.travel = { destination = 'China', time_left = 5000, timestamp = NOW + 5000, departed = NOW - 500 }
+            u.status = { state = 'Traveling', description = 'Traveling to China' }
+            u.notifications = { messages = 1, events = 0 }
+        end)
+        for offset = 0, 12 do
+            local _, vars = title(s, offset)
+            eq(vars.HideRow, '1')
+            eq(vars.HideTravelIcon, '0')
+            eq(vars.HideFlightTime, '0')
+            eq(vars.HideCash, '1')
+            for _, name in ipairs(core.ICONS) do eq(vars['Hide' .. name], '1') end
+        end
+        eq(select(2, title(s, 10)).FlightTime, '01:23:10')
+    end)
+    test('with the plane widget on, the bar keeps its row and has no countdown', function()
+        local s = stateWith(function(u)
+            u.travel = { destination = 'China', time_left = 5000, timestamp = NOW + 5000, departed = NOW - 500 }
+        end)
+        local _, vars = title(s, 0, opts('Dark', { hidePlane = true }))
+        eq(vars.HideRow, '0')
+        eq(vars.HideFlightTime, '1')
+        local _, home = title(stateWith())
+        eq(home.HideFlightTime, '1')
+    end)
     test('return trip flips direction', function()
         local s = stateWith(function(u)
             u.travel = { destination = 'Torn', time_left = 500, timestamp = NOW + 500, departed = NOW - 500 }
@@ -283,6 +309,7 @@ local function run(paths, log)
         local text, vars = title(s, 10)
         eq(text, 'Okay // TORN CITY')
         eq(vars.SyncIconColor, themes.palette('Dark').syncWarn)
+        eq(vars.HideSync, '0')
         eq(string.sub(vars.SyncTooltip, 1, 16), 'Connection error')
     end)
     test('faction error leaves the status line alone', function()
@@ -297,8 +324,10 @@ local function run(paths, log)
         local pal = themes.palette('Dark')
         local _, fresh = title(s, 31)
         eq(fresh.SyncIconColor, pal.syncOk)
+        eq(fresh.HideSync, '1')
         local _, stale = title(s, 91)
         eq(stale.SyncIconColor, pal.syncWarn)
+        eq(stale.HideSync, '0')
     end)
 
     -- Ranked war and chain ---------------------------------------
@@ -309,7 +338,7 @@ local function run(paths, log)
         core.applyFaction(s, faction, NOW)
         return s
     end
-    test('war icon is an escaped Rainmeter character reference', function()
+    test('war shows the RW label and the scores', function()
         local _, vars = title(warState())
         eq(vars.RwIcon, 'RW')
         eq(vars.RwText, '13,400 vs 15,200')
@@ -380,34 +409,111 @@ local function run(paths, log)
         eq(vars.DrugTooltip, 'Drug: Ready')
         eq(vars.DrugStatusColor, themes.palette('Dark').drugReady)
     end)
-    local function cooldownColor(key, prefix, left)
+    -- 'hidden', or the icon's color when it shows
+    local function cooldownLook(key, prefix, left)
         local s = stateWith(function(u)
             u.cooldowns = { drug = 90000, booster = 90000, medical = 90000 }
             u.cooldowns[key] = left
         end)
         local _, vars = title(s)
+        if vars['Hide' .. prefix] == '1' then return 'hidden' end
         return vars[prefix .. 'StatusColor']
     end
-    test('drug icon glows halfway only in the last hour and fully when ready', function()
+    test('cooldowns are hidden until their last hour, dimmed then, bright when ready', function()
         local pal = themes.palette('Dark')
-        local function color(left) return cooldownColor('drug', 'Drug', left) end
-        eq(color(40000), pal.idle)
-        eq(color(14757), pal.idle)
-        eq(color(3600), pal.idle)
-        eq(color(3599), pal.drugMid)
-        eq(color(1), pal.drugMid)
-        eq(color(0), pal.drugReady)
+        for _, c in ipairs({ { 'drug', 'Drug' }, { 'booster', 'Boost' }, { 'medical', 'Med' } }) do
+            local key, prefix = c[1], c[2]
+            local mid, ready = pal[key == 'booster' and 'boostMid' or (key == 'medical' and 'medMid' or 'drugMid')],
+                pal[key == 'booster' and 'boostReady' or (key == 'medical' and 'medReady' or 'drugReady')]
+            eq(cooldownLook(key, prefix, 40000), 'hidden')
+            eq(cooldownLook(key, prefix, 3601), 'hidden')
+            eq(cooldownLook(key, prefix, 3600), mid)
+            eq(cooldownLook(key, prefix, 1), mid)
+            eq(cooldownLook(key, prefix, 0), ready)
+        end
     end)
-    test('booster and medical keep glowing from half way, since they can be used meanwhile', function()
+    test('energy and nerve show dimmed for the last hour before full, bright when full', function()
         local pal = themes.palette('Dark')
-        eq(cooldownColor('booster', 'Boost', 80000), pal.idle)
-        eq(cooldownColor('booster', 'Boost', 43199), pal.boostMid)
-        eq(cooldownColor('booster', 'Boost', 11555), pal.boostMid)
-        eq(cooldownColor('booster', 'Boost', 0), pal.boostReady)
-        eq(cooldownColor('medical', 'Med', 20000), pal.idle)
-        eq(cooldownColor('medical', 'Med', 10799), pal.medMid)
-        eq(cooldownColor('medical', 'Med', 8228), pal.medMid)
-        eq(cooldownColor('medical', 'Med', 0), pal.medReady)
+        local function look(stat, cur, fulltime)
+            local s = stateWith(function(u) u[stat] = { current = cur, maximum = 150, fulltime = fulltime } end)
+            local _, vars = title(s)
+            local prefix = stat == 'energy' and 'Energy' or 'Nerve'
+            if vars['Hide' .. prefix] == '1' then return 'hidden' end
+            return vars[prefix .. 'StatusColor']
+        end
+        eq(look('energy', 50, 9000), 'hidden')
+        eq(look('energy', 140, 600), pal.energyMid)
+        eq(look('energy', 150, 0), pal.energyFull)
+        eq(look('nerve', 10, 7200), 'hidden')
+        eq(look('nerve', 149, 300), pal.nerveMid)
+        eq(look('nerve', 150, 0), pal.nerveFull)
+    end)
+    test('messages and events show only while unread', function()
+        local _, none = title(stateWith())
+        eq(none.HideMessages, '1')
+        eq(none.HideEvents, '1')
+        local _, some = title(stateWith(function(u) u.notifications = { messages = 2, events = 0 } end))
+        eq(some.HideMessages, '0')
+        eq(some.MessagesTooltip, 'Messages: 2 unread')
+        eq(some.HideEvents, '1')
+    end)
+    test('visible icons sit next to each other from the right edge', function()
+        -- Fixture: energy and nerve full within the hour, medical under an hour,
+        -- a finished race; sync fine, nothing unread, drug and booster far off.
+        local _, vars = title(stateWith())
+        eq(vars.HideSync, '1')
+        eq(vars.HideDrug, '1')
+        eq(vars.HideBoost, '1')
+        eq(vars.SlotNerve, 0)
+        eq(vars.SlotEnergy, 1)
+        eq(vars.SlotMed, 2)
+        eq(vars.SlotRace, 3)
+    end)
+    test('no icons before the first data', function()
+        local vars = core.view(core.newState(), NOW, opts())
+        for _, name in ipairs(core.ICONS) do eq(vars['Hide' .. name], '1') end
+        eq(vars.HideCash, '1')
+    end)
+
+    -- Racing ----------------------------------------------------
+    local function raceWith(icon, patch)
+        local s = stateWith(function(u)
+            u.icons = { icon7 = 'Female', icon17 = icon }
+            if patch then patch(u) end
+        end)
+        local _, vars = title(s)
+        return vars
+    end
+    test('the race car shows in Torn after a race and when not racing', function()
+        local finished = raceWith('Racing - You have finished your race in 3rd place')
+        eq(finished.HideRace, '0')
+        eq(finished.RaceTooltip, 'Racing - You have finished your race in 3rd place#CRLF#Click to start a new race')
+        local idle = raceWith(nil)
+        eq(idle.HideRace, '0')
+        eq(idle.RaceTooltip, 'Not racing#CRLF#Click to start a race')
+    end)
+    test('the race car hides during a race, abroad and in flight', function()
+        eq(raceWith('Racing - Currently racing').HideRace, '1')
+        eq(raceWith(nil, function(u) u.status = { state = 'Abroad', description = 'In China' } end).HideRace, '1')
+        eq(raceWith(nil, function(u)
+            u.travel = { destination = 'China', time_left = 500, timestamp = NOW + 500, departed = NOW - 500 }
+            u.status = { state = 'Traveling', description = 'Traveling to China' }
+        end).HideRace, '1')
+    end)
+
+    -- Cash ------------------------------------------------------
+    test('cash shows only above the limit, hidden it has no text', function()
+        local function cash(money, limit)
+            local _, vars = title(stateWith(function(u) u.money_onhand = money end), 0, opts('Dark', { cashShowAbove = limit }))
+            return vars.HideCash, vars.CashText
+        end
+        local hide, text = cash(1000000)
+        eq(hide, '1')
+        eq(text, '')
+        hide, text = cash(1000001)
+        eq(hide, '0')
+        eq(text, '$1,000,001')
+        eq(cash(5, 0), '0')
     end)
     test('running cooldown shows the time left in the tooltip', function()
         local _, vars = title(stateWith())

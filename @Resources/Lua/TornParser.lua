@@ -42,6 +42,7 @@ function Initialize()
         palette = themes.palette(SKIN:GetVariable('ThemeMode')),
         compact = SKIN:GetVariable('CompactTitle') == '1',
         hideTrail = SKIN:GetVariable('ShowTravelTrail') == '0',
+        cashShowAbove = tonumber(SKIN:GetVariable('CashShowAbove')),
         hidePlane = SKIN:GetVariable('ShowBarPlane') == '0',
     }
     -- Reminders: abroad for too long, much cash on hand in Torn (NotifyReminders)

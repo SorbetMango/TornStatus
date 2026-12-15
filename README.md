@@ -11,16 +11,18 @@ A lightweight desktop status bar suite for [Torn City](https://www.torn.com/) pl
 
 ## ✨ Features
 
-- **Vitals**: Energy and Nerve with status colors and "full in" tooltips, shown as icons. Every bar shows icons only, the values are in the tooltips.
-- **Travel tracker**: direction-aware airplane, optional contrail, remaining time and ETA. For the last three minutes of a flight the plane blinks white and red, and 30 seconds before landing a two-tone cabin chime plays (`@Resources\Sounds\chime.wav`, Settings ➔ Chime).
+- **Compact**: one row, as tall as its icons. Settings ➔ Left margin ➔ Off for a bar flush with the left edge of the screen (`BarMarginLeft`). An icon only shows when it is needed, and the values are in the tooltips.
+- **Vitals**: Energy and Nerve show up dimmed in the last hour before they are full, and bright once full.
+- **Travel tracker**: a small direction-aware airplane with an optional contrail flies through the bar toward the countdown to landing, which sits at the right end and marks the end of the route; nothing else shows in flight (the ETA is in the tooltip). For the last three minutes of a flight the plane blinks white and red, and 30 seconds before landing a two-tone cabin chime plays (`@Resources\Sounds\chime.wav`, Settings ➔ Chime).
 - **Plane look**: pick the plane in Settings (Classic or Torn, the one from Torn's travel page). To add a look, such as a Christmas sleigh, make a folder in `@Resources\Images` with `plane_0.png` (flying out, facing right), `plane_1.png` (flying back, facing left) and `style.inc` containing `PlaneAspect=(width / height)`, then set `PlaneStyle` in `UserVariables.inc` and add a button in Settings. White artwork is tinted with the theme color and the landing blink.
-- **Plane position**: Settings ➔ Plane ➔ Down (plane under the text, for a bar on the top edge) or Up (plane above the text, with a margin under it, for a bar on the bottom edge of the screen). Variable `PlaneUp`.
 - **Plane widget**: only the airplane and its contrail, always on top of other windows (the bars then leave both out). Hovering over it shows the time left, and after a moment it lets clicks through to whatever is underneath. It reads the cache of a running bar, so it makes no API calls. To move it, turn on **Move plane** in Settings and drag it up or down (the position is remembered), then turn it off again to get the click-through back. Rainmeter keeps a window on one Z level, so this can't be a part of the bar itself.
-- **Hospital & Jail**: countdown with a progress bar.
-- **Cooldowns**: Booster, Medical and Drug timers, showing `READY` when available.
+- **Hospital & Jail**: countdown with a thin progress line along the bottom of the bar.
+- **Cooldowns**: Booster, Medical and Drug show up dimmed in the last hour and bright when ready.
+- **Racing**: a car shows while you're in Torn and not in a race: after one ends or before you join the next. Click it for the racing page.
+- **Cash**: shown only above $1,000,000 on hand (`CashShowAbove`).
 - **Ranked war**: countdown, live score and the opponent's name in the tooltip.
 - **Faction chain**: length, limit and a local countdown that turns urgent under a minute.
-- **Notifications**: optional toast and sound when you land, leave hospital or jail, or a cooldown ends. Unread message and event indicators link straight to Torn.
+- **Notifications**: optional toast and sound when you land, leave hospital or jail, or a cooldown ends. Message and event icons show up while something is unread and link straight to Torn. The sync icon shows only when the data is old or failed to update.
 - **Reminders** (Settings ➔ Reminders): three quick beeps (`@Resources\Sounds\alert.wav`) and a toast when you stay abroad longer than `AbroadAlertMinutes` (default 5), or hold more than `CashAlertAbove` (default $20,000,000) in cash while in Torn, where you can be mugged. They repeat every 5 minutes until you fly home or bank the money.
 - **Bars for every screen**:
   - **Bar**: fits the width of the monitor it sits on.
@@ -39,8 +41,7 @@ A lightweight desktop status bar suite for [Torn City](https://www.torn.com/) pl
 
 ```text
 ┌───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│ Okay // TORN CITY  $1,132,775  RW 1,420 vs 980  CH 120/250 02:31   😊 5,025/5,025  ❤ 3,000/4,000  🚀 READY  🏥 READY  💊 02:15:30  ⚡ 150/150  🔥 45/45  ✉ ● ↻ │
-│ ================================================= ✈                                                                   │
+│ Okay // TORN CITY  $1,132,775  RW 1,420 vs 980  CH 120/250 02:31                                       🚗  🏥  💊  ⚡  🔥  ✉ │
 └───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -81,7 +82,7 @@ A lightweight desktop status bar suite for [Torn City](https://www.torn.com/) pl
 | :--- | :--- | :--- |
 | **Open Settings** | Right-click bar ➔ `Open Settings` | Opens the configuration window |
 | **Overview popup** | Right-click bar ➔ `Toggle Overview Popup` | Opens or closes the cached overview |
-| **Force API refresh** | Click `↻` | Fetches your data immediately |
+| **Force API refresh** | Right-click bar ➔ `Refresh Torn Data`, or click `↻` when it shows | Fetches your data immediately |
 | **Open Torn pages** | Click any status icon or value | Opens the matching Torn page |
 | **Move** | Drag the bar (when Draggable is enabled in Rainmeter) | Repositions it |
 | **Keep it on Show desktop** | Right-click bar ➔ Settings ➔ Position ➔ `On desktop` | Win+D no longer hides it (`Bottom` and `Normal` are hidden by it) |
@@ -109,8 +110,7 @@ TornStatus/
 │   ├── Themes/                 # Frame and text colors of each theme.
 │   ├── Include/
 │   │   ├── BarBase.inc         # Window options, variables and API measures of a real bar.
-│   │   ├── BarCommon.inc       # Meters shared by all bars.
-│   │   ├── BarIcons.inc        # Icon layout shared by every bar.
+│   │   ├── BarCommon.inc       # Meters shared by all bars: one row, icons placed by TornCore.
 │   │   ├── PlaneRoute.inc      # Geometry of the travel route and the plane shape.
 │   │   ├── PlaneMeter.inc      # Contrail and airplane, shared with the plane widget (images in @Resources\Images).
 │   │   ├── TornAPI.inc         # WebParser measures.

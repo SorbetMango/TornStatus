@@ -16,7 +16,8 @@ ContextAction2=[!DeactivateConfig]
 OnRefreshAction=[!ActivateConfig "TornStatus\TestController" "TestController.ini"]
 
 [Variables]
-PlaneUp=0
+CashShowAbove=1000000
+BarMarginLeft=1
 @IncludeUserVars=#@#UserVariables.inc
 @IncludeTheme=#@#Themes\#ThemeMode#.inc
 @IncludeSysVars=#@#SystemVariables.inc

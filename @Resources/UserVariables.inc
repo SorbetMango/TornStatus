@@ -23,8 +23,10 @@ ShowBarPlane=1
 ; Plane widget: 1 = drag it up and down (it has no click-through then)
 PlaneMove=0
 
-; Plane above the text, for a bar on the bottom edge of the screen: 1 = up, 0 = down
-PlaneUp=0
+; Bar: cash shows only above this much on hand (0 = always)
+CashShowAbove=1000000
+; Left margin of the bar: 1 = yes, 0 = none (for a bar flush with the left edge of the screen)
+BarMarginLeft=1
 
 ; Plane look: a folder name in @Resources\Images (classic | torn)
 PlaneStyle=torn

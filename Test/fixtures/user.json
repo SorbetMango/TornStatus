@@ -11,5 +11,6 @@
   "travel": { "destination": "Torn", "timestamp": 0, "departed": 0, "time_left": 0 },
   "cooldowns": { "drug": 9910, "medical": 3600, "booster": 40000 },
   "notifications": { "messages": 0, "events": 0 },
-  "status": { "description": "Okay", "state": "Okay", "until": 0 }
+  "status": { "description": "Okay", "state": "Okay", "until": 0 },
+  "icons": { "icon7": "Female", "icon18": "Racing - You have finished your race in 3rd place" }
 }

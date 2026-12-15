@@ -12,8 +12,9 @@ doubt, the files named in each section are the source of truth.
 
 TornStatus is a [Rainmeter](https://www.rainmeter.net/) skin for Windows that shows a Torn
 City player's live status on the desktop: energy, nerve, travel, hospital/jail, cooldowns,
-cash, ranked war, faction chain, unread messages/events. Every element links to the
-matching Torn page.
+cash, ranked war, faction chain, unread messages/events, racing. It is one row as tall as
+its icons, and an icon only shows when it is needed. Every element links to the matching
+Torn page.
 
 It runs as several Rainmeter "configs" (windows):
 
@@ -43,9 +44,8 @@ TornStatus/
 │   │   ├── BarBase.inc         # [Rainmeter] options + includes of every real bar
 │   │   ├── TornAPI.inc         # The two WebParser measures (the API calls) + script measure
 │   │   ├── TornVars.inc        # Default values of every runtime variable
-│   │   ├── BarIcons.inc        # X positions of the right-hand icons
-│   │   ├── BarCommon.inc       # All meters of the bar (UTF-16 LE)
-│   │   ├── PlaneRoute.inc      # Route geometry, plane size, plane style include
+│   │   ├── BarCommon.inc       # All meters of the bar, one row (UTF-16 LE)
+│   │   ├── PlaneRoute.inc      # Route geometry, plane style include (the includer sets RouteY, PlaneH)
 │   │   ├── PlaneMeter.inc      # Contrail and plane meters (shared by bars and the plane widget)
 │   │   ├── DialogStyles.inc    # Look of Settings and the tip window
 │   │   └── Updater.inc         # Version check (Settings only)
@@ -72,11 +72,14 @@ How a bar is assembled, for example `StatusBarAuto.ini`:
 ```text
 StatusBarAuto.ini
  └─ BarBase.inc ─ UserVariables.inc, Themes/<ThemeMode>.inc, SystemVariables.inc, TornVars.inc, TornAPI.inc
- └─ BarIcons.inc ─ BarCommon.inc ─ PlaneRoute.inc ─ Images/<PlaneStyle>/style.inc
-                                └─ PlaneMeter.inc
+ └─ BarCommon.inc ─ PlaneRoute.inc ─ Images/<PlaneStyle>/style.inc
+                 └─ PlaneMeter.inc
 ```
 
-With `PlaneUp=1`, `BarCommon.inc` sets `TextY` (every text/icon meter moves down by it) and `BarPlaneUp=1`, which makes `PlaneRoute.inc` put the route at the top and make the bar taller.
+`BarCommon.inc` sets the bar's height (`BarHeight`, 20 px times the scale), the row's center
+(`RowY`), the left margin (`LeftPad`, from `BarMarginLeft`), the room for the countdown right
+of the route (`RouteEnd`) and a small plane (`PlaneH`) that flies through the middle of the row. The plane
+widget sets its own, larger `PlaneH`.
 
 A bar wrapper only sets `Scale`, `Width` and, for the Small bar, `CompactTitle=1`.
 
@@ -119,7 +122,7 @@ captured as one string (`RegExp=(?siU)^(.*)$`) and parsed in Lua.
 
 | Measure | URL | Default interval |
 | :--- | :--- | :--- |
-| `MeasureTornAPI` | `https://api.torn.com/user/?selections=bars,travel,cooldowns,profile,money,notifications&comment=TornStatus&key=<APIKey>` (API **v1**) | 30 s |
+| `MeasureTornAPI` | `https://api.torn.com/user/?selections=bars,travel,cooldowns,profile,money,notifications,icons&comment=TornStatus&key=<APIKey>` (API **v1**) | 30 s |
 | `MeasureFactionAPI` | `https://api.torn.com/v2/faction/?selections=wars,chain&comment=TornStatus&key=<APIKey>` (API **v2**) | 300 s |
 
 - **Key**: `APIKey` in `UserVariables.inc`. It needs **Limited** access, because the
@@ -146,8 +149,8 @@ Sample: `Test/fixtures/user.json`. Read in `TornCore.applyUser`, `planeView` and
 | Field | Selection | Used for |
 | :--- | :--- | :--- |
 | `server_time` | (always) | Server clock; all countdowns are anchored to it |
-| `energy.current`, `.maximum`, `.fulltime` | bars | Energy icon color and tooltip ("Full in …") |
-| `nerve.current`, `.maximum`, `.fulltime` | bars | Nerve icon color and tooltip |
+| `energy.current`, `.maximum`, `.fulltime` | bars | Energy icon: shown and its color, tooltip ("Full in …") |
+| `nerve.current`, `.maximum`, `.fulltime` | bars | Nerve icon: shown and its color, tooltip |
 | `life.current`, `.maximum` | bars | Popup only |
 | `happy.current`, `.maximum` | bars | Popup only |
 | `travel.destination` | travel | Title, direction of the plane (`Torn`/`Torn City` = flying home) |
@@ -160,8 +163,9 @@ Sample: `Test/fixtures/user.json`. Read in `TornCore.applyUser`, `planeView` and
 | `status.until` | profile | Unix time hospital/jail ends |
 | `faction.faction_id` | profile | Which side of a ranked war is ours |
 | `name`, `level` | profile | Popup only |
-| `money_onhand` | money | Cash shown on the bar |
+| `money_onhand` | money | Cash shown on the bar (above `CashShowAbove`) |
 | `notifications.messages`, `.events` | notifications | Unread counts for the ✉ and events icons |
+| `icons` | icons | Racing: the value starting with `Racing` (e.g. `Racing - Currently racing`) |
 | `error.code`, `error.error` | (on failure) | Shown as `API ERROR: <text>` |
 
 ### 4.3 Faction response (v2): fields that are used
@@ -193,7 +197,7 @@ chainLeft = max(0, chain.timeout - (now - factionFetchTime))
 - Travel progress: `pct = (total - left) / total * 100` with `total = timestamp - departed`.
 - Hospital/jail progress has no total in the API, so the longest `stateLeft` seen since
   entering that state is remembered and used as 100 %.
-- If the last good fetch is older than 90 s (`SYNC_WARN_AFTER`), the `↻` icon turns red
+- If the last good fetch is older than 90 s (`SYNC_WARN_AFTER`), the `↻` icon shows, in red,
   with "Sync warning". A connection error or API error does the same with its own text.
 
 ---
@@ -204,33 +208,40 @@ All of this lives in `TornCore.view` and its helpers.
 
 **Title (left side)**, by priority:
 1. No user data yet: `No API key…`, `API ERROR: …`, `Offline - retrying...` or `Connecting to Torn...`.
-2. Traveling with time left: `Traveling to <dest>  HH:MM:SS (ETA: HH:MM)` + progress bar and
-   plane. Small bar: `To <dest>  HH:MM:SS`.
-3. Hospital: `+ In hospital for HH:MM:SS` + red countdown bar.
-4. Jail: `In jail for HH:MM:SS` + countdown bar.
+2. Traveling with time left: `Traveling to <dest>  HH:MM:SS (ETA: HH:MM)`, taking turns with
+   the plane (see below). Small bar: `To <dest>  HH:MM:SS`.
+3. Hospital: `+ In hospital for HH:MM:SS` + a red countdown line along the bottom of the bar.
+4. Jail: `In jail for HH:MM:SS` + a countdown line.
 5. Timer ran out but the API still says so: `Landing...`, `Leaving hospital...`, `Leaving jail...`.
 6. Otherwise `Okay // TORN CITY`, or `<State> // <PLACE>` (e.g. `Abroad // MEXICO`).
 7. An API error after data was received keeps the old values but replaces the title.
 
-**Right-hand icons** (all icons only; values are in tooltips):
+**Right-hand icons** (icons only; values are in tooltips). An icon is hidden until it is
+needed (`Hide<name>`). The visible ones sit next to each other from the right edge:
+`Slot<name>` is their place, 0 = rightmost, in the order of `TornCore.ICONS`.
 
-| Icon | Variable prefix | Color rule |
+| Icon | Variable prefix | Shown when |
 | :--- | :--- | :--- |
-| ⚡ Energy | `Energy*` | full color at max, dimmer above half, idle grey otherwise |
-| 🔥 Nerve | `Nerve*` | same as energy |
-| 💊 Drug | `Drug*` | ready = full, last hour = half, otherwise idle |
-| 🏥 Medical | `Med*` | ready = full, under half of 6 h = half |
-| 🚀 Booster | `Boost*` | ready = full, under half of the cooldown = half (cooldown taken as 24 h, or 48 h when more than 24 h is left) |
-| ✉ Messages | `Messages*` | highlighted when unread > 0 |
-| Events (circle with `!`, drawn as shapes) | `Events*` | highlighted when unread > 0 |
-| ↻ Sync | `Sync*` | grey when fresh, red on stale data/errors; click = refresh |
+| ↻ Sync | `Sync*` | stale data (over 90 s) or an error, in red; click = refresh |
+| Events (circle with `!`, drawn as shapes) | `Events*` | unread > 0 |
+| ✉ Messages | `Messages*` | unread > 0 |
+| 🔥 Nerve | `Nerve*` | dimmed in the last hour before full, bright when full |
+| ⚡ Energy | `Energy*` | same as nerve |
+| 💊 Drug | `Drug*` | dimmed in the last hour of the cooldown, bright when ready |
+| 🏥 Medical | `Med*` | same as drug |
+| 🚀 Booster | `Boost*` | same as drug |
+| 🚗 Racing | `Race*` | in Torn (`Okay`, not flying) while no race runs: no `Racing` icon, or one saying the race finished |
 
-**Middle**: cash `$1,234,567`; ranked war `RW <their score> vs <our score>` (or the
+**Middle**: cash `$1,234,567` only above `CashShowAbove` (default 1,000,000; hidden, it has
+no text, so the war moves up); ranked war `RW <their score> vs <our score>` (or the
 countdown to its start); chain `CH current/max time-left`, red in the last minute. On the
 Small bar the war and chain text move into the title tooltip.
 
 **Travel plane**: moves along the bar from left to right when flying out and from right to
-left when flying home. In the last 3 minutes it blinks white/red every second. At 30 s
+left when flying home. In flight the row is the plane's: `HideRow=1` hides the title, cash,
+war, chain and every icon, and the countdown to landing (`FlightTime`, `MeterFlightTime`)
+sits at the right end of the bar, where the route ends (`RouteEnd`). In
+the last 3 minutes it blinks white/red every second. At 30 s
 before landing `chime.wav` is played once (if `NotifyChime=1`). With the plane widget on,
 the widget draws the plane and the contrail and the bars hide both (`ShowBarPlane=0`), so
 the two can't drift apart.
@@ -252,7 +263,7 @@ actions call `ShowTip`, `HideTip` and `Click` on `#LinkMeasure#` with the meter'
 (`#CURRENTSECTION#`); `TornLinks.meters` maps the name to its tooltip variable and page. `TornTip.lua` (bar side) sends the text and position to the hidden
 `Popups\Tip` window (`TornTipWindow.lua`), which sizes itself to the text, goes above the bar
 when the bar is in the lower half of its monitor (`[$DisplayWorkArea...]`, Rainmeter 5; on
-Rainmeter 4 `PlaneUp` decides) and stays inside the monitor's work area. The bar resends the
+Rainmeter 4 under the bar) and stays inside the monitor's work area. The bar resends the
 text every update, so countdowns stay live, and the tip hides itself when that stops. The
 plane widget keeps a Windows tooltip (`PlaneToolTip`), because it lets clicks through.
 
@@ -264,15 +275,17 @@ tooltips.
 | Group | Variables |
 | :--- | :--- |
 | Title | `StatusTitleText`, `StatusTitleColor`, `StatusTitleWeight` |
-| Travel | `HideTravelIcon`, `HideTravelTrail`, `TravelPct`, `TravelIsReturning`, `TravelColor`, `TravelTooltip` (also the title's tooltip), `TrailColorStart`, `TrailColorEnd` |
+| Travel | `HideTravelIcon`, `HideTravelTrail`, `HideRow`, `HideFlightTime`, `FlightTime`, `TravelPct`, `TravelIsReturning`, `TravelColor`, `TravelTooltip` (also the title's tooltip), `TrailColorStart`, `TrailColorEnd` |
 | Hospital / jail bar | `HideProgress`, `ProgressPct`, `ProgressColor` |
+| Icons | `Hide<name>`, `Slot<name>` for every name in `TornCore.ICONS` |
 | Sync | `SyncIconColor`, `SyncTooltip` |
-| Cash | `CashOnHand` |
+| Cash | `CashOnHand`, `CashText`, `HideCash` |
 | War | `RwIcon`, `RwText`, `RwTooltip`, `DrugLink` |
 | Chain | `ChainIcon`, `ChainText`, `ChainTooltip`, `ChainColor` |
 | Energy / Nerve | `EnergyStatusColor`, `EnergyTooltip`, same with `Nerve` |
 | Cooldowns | `DrugStatusColor`, `DrugTooltip`, same with `Med`, `Boost` |
 | Unread | `MessagesColor`, `MessagesTooltip`, `EventsCircleColor`, `EventsExclColor`, `EventsTooltip` |
+| Racing | `RaceColor`, `RaceTooltip` |
 
 The second return value of `view` is `info = { events, forceSync, factionFast, approach }`.
 
@@ -294,6 +307,7 @@ The second return value of `view` is `info = { events, forceSync, factionFast, a
 | `armory` | `factions.php?step=your#/tab=armory` | Booster; Drug during or right before a war |
 | `messages` | `messages.php` | ✉ |
 | `events` | `events.php` | Events icon |
+| `racing` | `loader.php?sid=racing` | 🚗 |
 
 Pages open in the default browser, or in an installed Chrome app when `TornAppId` is set
 (`chrome_proxy.exe --app-id=… --app-launch-url-for-shortcuts-menu-item=<url>`).
@@ -330,7 +344,8 @@ without Rainmeter, call the endpoints from section 4.1 directly.
 | `ScaleAuto`, `ScaleSmall`, `ScalePlane` | Per-window UI scale (1.0–1.5) |
 | `ShowTravelTrail`, `ShowBarPlane` | Contrail on/off; 0 = the plane widget draws the plane and contrail instead of the bars |
 | `PlaneMove` | 1 = plane widget can be dragged (no click-through) |
-| `PlaneUp` | 1 = plane above the text (bar on the bottom edge), 0 = below. Bars only, the plane widget ignores it |
+| `CashShowAbove` | Cash on hand shown on the bar only above this (default 1,000,000, 0 = always) |
+| `BarMarginLeft` | 1 = margin left of the text and route, 0 = none (bar flush with the left edge of the screen) |
 | `PlaneStyle` | Folder in `@Resources/Images` (`classic`, `torn`) |
 | `NotifyToast`, `NotifySound`, `NotifyChime` | Notification switches |
 | `NotifyReminders`, `AbroadAlertMinutes`, `CashAlertAbove` | Reminders on/off; minutes abroad (default 5) and cash in Torn (default 20,000,000) worth a reminder, 0 = off |

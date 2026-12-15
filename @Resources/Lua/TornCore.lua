@@ -15,16 +15,18 @@ local LINK_ITEMS = 'item'
 local LINK_ARMORY = 'armory'
 
 local WAR_COUNTDOWN_WINDOW = 259200
-local BOOSTER_CD = 86400
-local MEDICAL_CD = 21600
 local RESYNC_DELAY = 3
 local LANDING_BLINK_WINDOW = 180
 -- The landing chime plays this many seconds before landing
 local CHIME_WINDOW = 30
--- Drugs can't be used before the cooldown hits zero, so the icon only starts
--- glowing (halfway) for the last hour and glows fully once it is ready.
--- Booster and medical can be used while cooling down: they glow from half way.
-local DRUG_MID_BELOW = 3600
+-- Icons are hidden until needed: a cooldown, or energy and nerve filling up,
+-- shows a dimmed icon for its last hour and a bright one once it is ready.
+local SOON = 3600
+-- Icons on the right of the bar, from the right edge to the left. Each one gets
+-- Hide<name> and Slot<name> (its place among the visible icons, 0 = rightmost).
+M.ICONS = { 'Sync', 'Events', 'Messages', 'Nerve', 'Energy', 'Drug', 'Med', 'Boost', 'Race' }
+-- Cash shows only above this much on hand
+M.CASH_SHOW_ABOVE = 1000000
 -- Reminders (abroad too long, much cash on hand in Torn) repeat this often
 local REMIND_EVERY = 300
 local BLINK_WHITE = '255,255,255,255'
@@ -108,6 +110,7 @@ function M.applyUser(s, data, now)
         stateDesc = (data.status and data.status.description) or '',
         stateUntil = (data.status and tonumber(data.status['until'])) or 0,
         money = tonumber(data.money_onhand) or 0,
+        icons = type(data.icons) == 'table' and data.icons or {},
     }
     return true
 end
@@ -134,33 +137,36 @@ local function secondsLeft(value, elapsed)
     return math.max(0, (tonumber(value) or 0) - elapsed)
 end
 
-local function renderStat(vars, prefix, stat, elapsed, full, mid, idle)
+-- Bright when ready, dimmed for the last hour (SOON), hidden before that.
+local function readiness(vars, prefix, ready, left, bright, dim)
+    if ready then
+        vars['Hide' .. prefix] = '0'
+        vars[prefix .. 'StatusColor'] = bright
+    elseif left <= SOON then
+        vars['Hide' .. prefix] = '0'
+        vars[prefix .. 'StatusColor'] = dim
+    else
+        vars['Hide' .. prefix] = '1'
+        vars[prefix .. 'StatusColor'] = dim
+    end
+end
+
+local function renderStat(vars, prefix, stat, elapsed, full, mid)
     local cur = tonumber(stat.current) or 0
     local max = tonumber(stat.maximum) or 0
     local left = secondsLeft(stat.fulltime, elapsed)
-    local color = idle
-    if cur >= max then
-        color = full
-    elseif cur > max / 2 then
-        color = mid
-    end
+    local isFull = max > 0 and cur >= max
+    readiness(vars, prefix, isFull, isFull and 0 or (left > 0 and left or math.huge), full, mid)
     local range = M.formatNumber(cur) .. ' / ' .. M.formatNumber(max)
-    vars[prefix .. 'StatusColor'] = color
-    if cur >= max or left <= 0 then
+    if isFull or left <= 0 then
         vars[prefix .. 'Tooltip'] = range
     else
         vars[prefix .. 'Tooltip'] = range .. '#CRLF#Full in ' .. M.formatHM(left)
     end
 end
 
-local function renderCooldown(vars, prefix, label, left, ready, mid, midBelow, idle)
-    local color = idle
-    if left <= 0 then
-        color = ready
-    elseif mid and left < midBelow then
-        color = mid
-    end
-    vars[prefix .. 'StatusColor'] = color
+local function renderCooldown(vars, prefix, label, left, ready, mid)
+    readiness(vars, prefix, left <= 0, left, ready, mid)
     if left <= 0 then
         vars[prefix .. 'Tooltip'] = label .. ': Ready'
     else
@@ -168,11 +174,43 @@ local function renderCooldown(vars, prefix, label, left, ready, mid, midBelow, i
     end
 end
 
--- Hides the hospital/jail progress bar and the plane with its contrail.
+-- Racing, from the profile icons: the one whose text starts with "Racing".
+-- The car shows in Torn while no race is running: after one ends, or before
+-- you join the next one.
+local function renderRace(vars, u, inTorn, pal)
+    local text
+    for _, value in pairs(u.icons) do
+        if type(value) == 'string' and string.find(value, '^Racing') then text = value end
+    end
+    local finished = text and string.find(string.lower(text), 'finish')
+    local idle = inTorn and (text == nil or finished)
+    vars.HideRace = idle and '0' or '1'
+    vars.RaceColor = pal.race
+    if finished then
+        vars.RaceTooltip = text .. '#CRLF#Click to start a new race'
+    else
+        vars.RaceTooltip = 'Not racing#CRLF#Click to start a race'
+    end
+end
+
+-- Places the visible icons next to each other from the right edge.
+local function placeIcons(vars)
+    local slot = 0
+    for _, name in ipairs(M.ICONS) do
+        vars['Slot' .. name] = slot
+        if vars['Hide' .. name] ~= '1' then slot = slot + 1 end
+    end
+end
+
+-- Hides the hospital/jail progress bar and the plane with its contrail, and
+-- shows the row (title, cash, war, chain, icons) that the plane replaces.
 local function hideRoute(vars)
     vars.HideProgress = '1'
     vars.HideTravelIcon = '1'
     vars.HideTravelTrail = '1'
+    vars.HideRow = '0'
+    vars.HideFlightTime = '1'
+    vars.FlightTime = ''
     vars.TravelPct = 0
     vars.TravelIsReturning = 0
     vars.TravelTooltip = 'Travel'
@@ -309,9 +347,16 @@ local function renderStatus(s, vars, serverNow, elapsed, pal, opts)
         local title = 'To ' .. dest .. '  ' .. timeStr
         if not opts.compact then title = 'Traveling to ' .. dest .. '  ' .. timeStr .. ' (ETA: ' .. eta .. ')' end
         setTitle(vars, title, pal.travel, '700')
-        -- hidePlane: the plane widget is on, and draws the plane and the contrail itself.
-        vars.HideTravelIcon = opts.hidePlane and '1' or '0'
-        vars.HideTravelTrail = (opts.hideTrail or opts.hidePlane) and '1' or '0'
+        -- In flight the row is the plane's, with only the countdown on its left edge,
+        -- drawn over the contrail and the plane.
+        -- hidePlane: the plane widget is on, and draws the plane and the contrail itself;
+        -- the bar then keeps its normal row.
+        local plane = not opts.hidePlane
+        vars.HideTravelIcon = plane and '0' or '1'
+        vars.HideTravelTrail = (plane and not opts.hideTrail) and '0' or '1'
+        vars.HideRow = plane and '1' or '0'
+        vars.HideFlightTime = plane and '0' or '1'
+        vars.FlightTime = timeStr
         vars.TravelPct = math.min(100, math.max(0, ((total - travelLeft) / total) * 100))
         vars.TravelIsReturning = (dest == 'Torn' or dest == 'Torn City') and 1 or 0
         vars.TravelColor = planeColor(travelLeft, serverNow, pal.travel)
@@ -350,7 +395,7 @@ local function renderStatus(s, vars, serverNow, elapsed, pal, opts)
         travel = travelLeft,
         hospital = state == 'HOSPITAL' and stateLeft or 0,
         jail = state == 'JAIL' and stateLeft or 0,
-    }, dest
+    }, dest, state == 'OKAY' and travelLeft <= 0
 end
 
 local function detectEvents(s, timers, now, dest)
@@ -380,22 +425,14 @@ end
 local function renderNotifications(vars, notifications, pal)
     local messages = tonumber(notifications.messages) or 0
     local events = tonumber(notifications.events) or 0
-    if messages > 0 then
-        vars.MessagesColor = pal.notify
-        vars.MessagesTooltip = 'Messages: ' .. messages .. ' unread'
-    else
-        vars.MessagesColor = pal.idle
-        vars.MessagesTooltip = 'Messages: None'
-    end
-    if events > 0 then
-        vars.EventsCircleColor = pal.notify
-        vars.EventsExclColor = pal.eventsExclOn
-        vars.EventsTooltip = 'Events: ' .. events .. ' unread'
-    else
-        vars.EventsCircleColor = pal.eventsCircleOff
-        vars.EventsExclColor = pal.eventsExclOff
-        vars.EventsTooltip = 'Events: None'
-    end
+    -- Shown only while something is unread.
+    vars.HideMessages = messages > 0 and '0' or '1'
+    vars.MessagesColor = pal.notify
+    vars.MessagesTooltip = 'Messages: ' .. messages .. ' unread'
+    vars.HideEvents = events > 0 and '0' or '1'
+    vars.EventsCircleColor = pal.notify
+    vars.EventsExclColor = pal.eventsExclOn
+    vars.EventsTooltip = 'Events: ' .. events .. ' unread'
 end
 
 -- A reminder is due after `after` seconds of its condition, then every
@@ -436,10 +473,14 @@ local function reminders(s, u, travelLeft, now, opts)
     return list
 end
 
+local function hideIcons(vars)
+    for _, name in ipairs(M.ICONS) do vars['Hide' .. name] = '1' end
+end
+
 -- ------------------------------------------------------------
 --  Main view: state + clock -> skin variables
 --  opts: palette, compact, hideTrail, hidePlane, syncWarnAfter, clock,
---        abroadAfter, cashAbove
+--        abroadAfter, cashAbove, cashShowAbove
 -- ------------------------------------------------------------
 
 function M.view(s, now, opts)
@@ -449,6 +490,9 @@ function M.view(s, now, opts)
 
     if not s.user then
         hideRoute(vars)
+        hideIcons(vars)
+        placeIcons(vars)
+        vars.HideCash = '1'
         if s.noKey then
             local hint = opts.compact and 'No API key: see Settings' or 'No API key - right-click > Open Settings'
             setTitle(vars, hint, pal.error, '700')
@@ -467,22 +511,28 @@ function M.view(s, now, opts)
     local serverNow = u.serverTime > 0 and (u.serverTime + elapsed) or now
     local warnAfter = opts.syncWarnAfter or M.SYNC_WARN_AFTER
 
+    -- The sync icon shows only when the data is old or failed to update.
     if s.offline or s.error or elapsed > warnAfter then
+        vars.HideSync = '0'
         vars.SyncIconColor = pal.syncWarn
         local reason = s.offline and 'Connection error' or (s.error and 'API error' or 'Sync warning')
         vars.SyncTooltip = reason .. ': last update ' .. M.formatAgo(elapsed) .. ' ago#CRLF#Click to force sync API'
     else
+        vars.HideSync = '1'
         vars.SyncIconColor = pal.syncOk
         vars.SyncTooltip = 'Synced ' .. M.formatAgo(elapsed) .. ' ago#CRLF#Click to force sync API'
     end
 
     vars.CashOnHand = M.formatNumber(u.money)
+    local cashShowAbove = tonumber(opts.cashShowAbove) or M.CASH_SHOW_ABOVE
+    vars.HideCash = u.money > cashShowAbove and '0' or '1'
+    vars.CashText = '$' .. vars.CashOnHand
 
     local warLive = renderWar(s, vars, serverNow)
     local chainLive = renderChain(s, vars, now, pal)
     info.factionFast = warLive or chainLive
 
-    local timers, dest = renderStatus(s, vars, serverNow, elapsed, pal, opts)
+    local timers, dest, inTorn = renderStatus(s, vars, serverNow, elapsed, pal, opts)
 
     if s.error then
         -- Data below is stale but still useful; the title must say so.
@@ -492,18 +542,27 @@ function M.view(s, now, opts)
 
     if opts.compact then compactExtras(vars) end
 
-    renderStat(vars, 'Energy', u.energy, elapsed, pal.energyFull, pal.energyMid, pal.idle)
-    renderStat(vars, 'Nerve', u.nerve, elapsed, pal.nerveFull, pal.nerveMid, pal.idle)
+    renderStat(vars, 'Energy', u.energy, elapsed, pal.energyFull, pal.energyMid)
+    renderStat(vars, 'Nerve', u.nerve, elapsed, pal.nerveFull, pal.nerveMid)
 
     renderNotifications(vars, u.notifications, pal)
 
     local drugLeft = secondsLeft(u.cooldowns.drug, elapsed)
     local boostLeft = secondsLeft(u.cooldowns.booster, elapsed)
     local medLeft = secondsLeft(u.cooldowns.medical, elapsed)
-    local boostMax = boostLeft > BOOSTER_CD and BOOSTER_CD * 2 or BOOSTER_CD
-    renderCooldown(vars, 'Drug', 'Drug', drugLeft, pal.drugReady, pal.drugMid, DRUG_MID_BELOW, pal.idle)
-    renderCooldown(vars, 'Boost', 'Booster', boostLeft, pal.boostReady, pal.boostMid, boostMax / 2, pal.idle)
-    renderCooldown(vars, 'Med', 'Medical', medLeft, pal.medReady, pal.medMid, MEDICAL_CD / 2, pal.idle)
+    renderCooldown(vars, 'Drug', 'Drug', drugLeft, pal.drugReady, pal.drugMid)
+    renderCooldown(vars, 'Boost', 'Booster', boostLeft, pal.boostReady, pal.boostMid)
+    renderCooldown(vars, 'Med', 'Medical', medLeft, pal.medReady, pal.medMid)
+    renderRace(vars, u, inTorn and not s.error, pal)
+
+    -- In flight the plane has the row to itself (and the countdown).
+    if vars.HideRow == '1' then
+        hideIcons(vars)
+        vars.HideCash = '1'
+    end
+    placeIcons(vars)
+    -- Hidden cash has no text, so war and chain move up next to the title.
+    if vars.HideCash == '1' then vars.CashText = '' end
 
     timers.drug, timers.booster, timers.medical = drugLeft, boostLeft, medLeft
     -- True once per flight, on the view that crosses into the chime's window.

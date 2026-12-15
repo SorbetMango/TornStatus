@@ -20,6 +20,7 @@ M.pages = {
     stocks = 'stockexchange.php',
     war = 'factions.php?step=your#/war/rank',
     chain = 'factions.php?step=your#/war/chain',
+    racing = 'loader.php?sid=racing',
 }
 
 -- Mouse actions of the bar meters (StyleLink in BarCommon.inc): the variable with
@@ -36,9 +37,11 @@ M.meters = {
     MeterStatusDrugIcon = { tip = 'DrugTooltip', linkVar = 'DrugLink' },
     MeterStatusMedIcon = { tip = 'MedTooltip', link = 'item' },
     MeterStatusBoostIcon = { tip = 'BoostTooltip', link = 'armory' },
+    MeterRaceIcon = { tip = 'RaceTooltip', link = 'racing' },
     MeterStatusTitle = TRAVEL,
     MeterTravelTrail = TRAVEL,
     MeterTravelIcon = TRAVEL,
+    MeterFlightTime = TRAVEL,
     MeterCashVal = { tip = 'StocksTooltip', link = 'stocks' },
     MeterRWIcon = WAR,
     MeterRWText = WAR,

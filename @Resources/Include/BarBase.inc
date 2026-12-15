@@ -14,10 +14,13 @@ ContextTitle=Open Settings
 ContextAction=[!ActivateConfig "TornStatus\Settings" "Settings.ini"]
 ContextTitle2=Toggle Overview Popup
 ContextAction2=[!ToggleConfig "TornStatus\Popups\Overview" "Overview.ini"]
+ContextTitle3=Refresh Torn Data
+ContextAction3=[!CommandMeasure MeasureTornAPI "Update"]
 
 [Variables]
 ; Defaults for settings files older than these options
-PlaneUp=0
+CashShowAbove=1000000
+BarMarginLeft=1
 NotifyReminders=1
 AbroadAlertMinutes=5
 CashAlertAbove=20000000

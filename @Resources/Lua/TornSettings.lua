@@ -79,7 +79,6 @@ local function HighlightCurrent()
     local style = SKIN:GetVariable('PlaneStyle')
     Highlight('BtnPlaneStyle' .. (style == 'classic' and 'Classic' or 'Torn'))
 
-    Highlight(SKIN:GetVariable('PlaneUp') == '1' and 'BtnPlaneUp' or 'BtnPlaneDown')
 
     if SKIN:GetVariable('PlaneMove') == '1' then Highlight('BtnPlaneMove') end
 
@@ -87,6 +86,7 @@ local function HighlightCurrent()
     Highlight('BtnSound' .. (SKIN:GetVariable('NotifySound') == '1' and 'On' or 'Off'))
     Highlight('BtnTrail' .. (SKIN:GetVariable('ShowTravelTrail') == '0' and 'Off' or 'On'))
     Highlight('BtnChime' .. (SKIN:GetVariable('NotifyChime') == '0' and 'Off' or 'On'))
+    Highlight('BtnMargin' .. (SKIN:GetVariable('BarMarginLeft') == '0' and 'Off' or 'On'))
     Highlight('BtnRemind' .. (SKIN:GetVariable('NotifyReminders') == '0' and 'Off' or 'On'))
 end
 

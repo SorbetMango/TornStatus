@@ -15,7 +15,6 @@ local function colored(overrides)
         chain = '209,180,74,255',
         syncOk = '71,85,105,255',
         syncWarn = '248,113,113,220',
-        idle = '180,180,180,100',
         energyFull = '132,204,22,255',
         energyMid = '132,204,22,130',
         nerveFull = '234,88,12,255',
@@ -27,15 +26,14 @@ local function colored(overrides)
         medReady = '56,189,248,255',
         medMid = '56,189,248,130',
         notify = '150,180,62,255',
+        race = '45,212,191,255',
         eventsExclOn = '24,26,31,255',
-        eventsCircleOff = '100,116,139,90',
-        eventsExclOff = '180,180,180,180',
     }
     for k, v in pairs(overrides or {}) do palette[k] = v end
     return palette
 end
 
-local function mono(full, mid, idle, muted, inverse)
+local function mono(full, mid, idle, inverse)
     return {
         travel = full,
         hospital = full,
@@ -45,7 +43,6 @@ local function mono(full, mid, idle, muted, inverse)
         chain = full,
         syncOk = idle,
         syncWarn = full,
-        idle = idle,
         energyFull = full,
         energyMid = mid,
         nerveFull = full,
@@ -57,9 +54,8 @@ local function mono(full, mid, idle, muted, inverse)
         medReady = full,
         medMid = mid,
         notify = full,
+        race = full,
         eventsExclOn = inverse,
-        eventsCircleOff = idle,
-        eventsExclOff = muted,
     }
 end
 
@@ -69,10 +65,9 @@ M.palettes = {
         travel = '150,115,10,255',
         chain = '150,115,10,255',
         syncOk = '120,130,145,255',
-        idle = '90,100,115,130',
     }),
-    mono = mono('0,0,0,255', '128,128,128,255', '0,0,0,80', '0,0,0,0', '255,255,255,255'),
-    monowhite = mono('255,255,255,255', '190,190,190,255', '255,255,255,80', '0,0,0,0', '0,0,0,255'),
+    mono = mono('0,0,0,255', '128,128,128,255', '0,0,0,80', '255,255,255,255'),
+    monowhite = mono('255,255,255,255', '190,190,190,255', '255,255,255,80', '0,0,0,255'),
 }
 
 -- Theme names, as in ThemeMode and the files in @Resources\Themes (frame and text colors)

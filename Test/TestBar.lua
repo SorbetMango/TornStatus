@@ -108,6 +108,7 @@ function Initialize()
         palette = themes.palette(SKIN:GetVariable('ThemeMode')),
         compact = SKIN:GetVariable('CompactTitle') == '1',
         hideTrail = SKIN:GetVariable('ShowTravelTrail') == '0',
+        cashShowAbove = tonumber(SKIN:GetVariable('CashShowAbove')),
     }
     if SKIN:GetVariable('NotifyReminders') ~= '0' then
         opts.abroadAfter = (tonumber(SKIN:GetVariable('AbroadAlertMinutes')) or 0) * 60

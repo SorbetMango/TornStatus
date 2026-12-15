@@ -7,7 +7,7 @@
 [MeasureTornAPI]
 Measure=Plugin
 Plugin=WebParser
-Url=https://api.torn.com/user/?selections=bars,travel,cooldowns,profile,money,notifications&comment=TornStatus&key=#APIKey#
+Url=https://api.torn.com/user/?selections=bars,travel,cooldowns,profile,money,notifications,icons&comment=TornStatus&key=#APIKey#
 RegExp=(?siU)^(.*)$
 StringIndex=1
 UpdateRate=30
