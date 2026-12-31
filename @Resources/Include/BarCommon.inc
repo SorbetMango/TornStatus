@@ -21,6 +21,10 @@ PlaneH=(2 * Round(6 * #Scale#))
 ; sit next to each other from the right edge: Slot<name> is their place, 0 = rightmost.
 IconFirst=15
 IconStep=22
+; In a race the car drives from the left margin to the visible icons. Its X is
+; written out in the meter: [Variables] are expanded once, at load, so they cannot
+; hold values the script changes (RacePct, IconCount).
+RaceCarW=(Round(16 * #Scale#))
 
 ; Tooltip and link of a meter: TornLinks.meters maps the meter's name to both.
 ; A meter's own action (the sync icon's click) replaces the one from the style.
@@ -207,6 +211,20 @@ Y=(#BarHeight# - #TrackH# - 1)
 Shape=Rectangle 0,0,(Max((#Width# - #BarX# - Round(20 * #Scale#)) * Min(#ProgressPct#,100) / 100, 0.1)),#TrackH# | Fill Color #ProgressColor# | StrokeWidth 0
 Hidden=#HideProgress#
 DynamicVariables=1
+
+; --- RACE: a car drives left to right over the race's progress (RacePct) ---
+; Segoe UI Symbol draws the car as a plain glyph, so it takes the race color.
+; The matrix mirrors it around its center so it faces right, where it drives.
+[MeterRaceCar]
+Meter=String
+MeterStyle=StyleIcon | StyleLink
+X=(#BarX# + #RaceCarW# / 2 + (#Width# - Round((#IconCount# = 0 ? 20 : #IconFirst# + #IconStep# * (#IconCount# - 1) + 14) * #Scale#) - #BarX# - #RaceCarW#) * #RacePct# / 100)
+FontFace=Segoe UI Symbol
+FontSize=(Round(10 * #Scale#))
+FontColor=#RaceColor#
+TransformationMatrix=-1;0;0;1;(2 * (#BarX# + #RaceCarW# / 2 + (#Width# - Round((#IconCount# = 0 ? 20 : #IconFirst# + #IconStep# * (#IconCount# - 1) + 14) * #Scale#) - #BarX# - #RaceCarW#) * #RacePct# / 100));0
+Text=🚗
+Hidden=#HideRaceCar#
 
 ; --- TRAVEL: contrail and airplane, shared with the plane widget ---
 ; In flight the plane has the row to itself (HideRow), with only the countdown.

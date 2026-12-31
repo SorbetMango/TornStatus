@@ -82,8 +82,8 @@ local function run(paths, log)
     end)
 
     -- Status line -----------------------------------------------
-    test('okay in Torn City', function()
-        eq(title(stateWith()), 'Okay // TORN CITY')
+    test('okay in Torn City has no title', function()
+        eq(title(stateWith()), '')
     end)
     test('abroad is not labelled okay', function()
         local s = stateWith(function(u) u.status = { state = 'Abroad', description = 'In China', ['until'] = 0 } end)
@@ -286,7 +286,7 @@ local function run(paths, log)
         local s = stateWith()
         core.applyUser(s, { error = { code = 5, error = 'Too many requests' } }, NOW)
         core.applyUser(s, fixture('user.json'), NOW)
-        eq(title(s), 'Okay // TORN CITY')
+        eq(title(s), '')
     end)
     test('error before any data is shown', function()
         local s = core.newState()
@@ -307,7 +307,7 @@ local function run(paths, log)
         local s = stateWith()
         s.offline = true
         local text, vars = title(s, 10)
-        eq(text, 'Okay // TORN CITY')
+        eq(text, '')
         eq(vars.SyncIconColor, themes.palette('Dark').syncWarn)
         eq(vars.HideSync, '0')
         eq(string.sub(vars.SyncTooltip, 1, 16), 'Connection error')
@@ -315,7 +315,7 @@ local function run(paths, log)
     test('faction error leaves the status line alone', function()
         local s = stateWith()
         eq(core.applyFaction(s, { error = { code = 6, error = 'Incorrect ID-entity relation' } }, NOW), false)
-        eq(title(s), 'Okay // TORN CITY')
+        eq(title(s), '')
     end)
 
     -- Sync ------------------------------------------------------
@@ -409,6 +409,16 @@ local function run(paths, log)
         eq(vars.DrugTooltip, 'Drug: Ready')
         eq(vars.DrugStatusColor, themes.palette('Dark').drugReady)
     end)
+    test('a ready drug blinks red', function()
+        local s = stateWith(function(u) u.cooldowns.drug = 0 end)
+        local red = '239,68,68,255'
+        eq(select(2, title(s, 0, opts('MonoWhite'))).DrugStatusColor, red)
+        eq(select(2, title(s, 1, opts('MonoWhite'))).DrugStatusColor, '255,255,255,255')
+        eq(select(2, title(s, 0)).DrugStatusColor, red)
+        eq(select(2, title(s, 1)).DrugStatusColor, themes.palette('Dark').drugMid)
+        local waiting = stateWith(function(u) u.cooldowns.drug = 600 end)
+        eq(select(2, title(waiting, 1)).DrugStatusColor, select(2, title(waiting, 0)).DrugStatusColor)
+    end)
     -- 'hidden', or the icon's color when it shows
     local function cooldownLook(key, prefix, left)
         local s = stateWith(function(u)
@@ -501,6 +511,44 @@ local function run(paths, log)
         end).HideRace, '1')
     end)
 
+    local function racingState(race)
+        local s = stateWith(function(u) u.icons = { icon17 = 'Racing - Currently racing' } end)
+        if race then
+            core.applyRace(s, { races = { race } }, NOW)
+        end
+        return s
+    end
+    test('during a race the car drives along the bar with the race', function()
+        local s = racingState({ id = 7, title = 'Docks', laps = 10, status = 'in_progress',
+            schedule = { start = NOW - 100, ['end'] = NOW + 300 } })
+        local vars, info = core.view(s, NOW, opts())
+        eq(vars.HideRaceCar, '0')
+        eq(vars.RacePct, '25.00')
+        eq(vars.RaceTooltip, 'Docks (10 laps)#CRLF#Ends in about 00:05:00')
+        eq(select(2, title(s, 500)).RacePct, '100.00')
+        eq(info.raceFetch, false)
+    end)
+    test('racing without the race times asks for them and shows no car', function()
+        local s = racingState(nil)
+        local vars, info = core.view(s, NOW, opts())
+        eq(vars.HideRaceCar, '1')
+        eq(info.raceFetch, true)
+        local old = racingState({ id = 6, title = 'Old', laps = 5, status = 'finished',
+            schedule = { start = NOW - 900, ['end'] = NOW - 600 } })
+        local v2, i2 = core.view(old, NOW, opts())
+        eq(v2.HideRaceCar, '1')
+        eq(i2.raceFetch, true)
+    end)
+    test('no car when not racing', function()
+        local vars, info = core.view(stateWith(), NOW, opts())
+        eq(vars.HideRaceCar, '1')
+        eq(info.raceFetch, false)
+    end)
+    test('okay at home has no title, abroad it says where', function()
+        eq(title(stateWith()), '')
+        eq(title(stateWith(function(u) u.status = { state = 'Okay', description = 'In Mexico' } end)), 'Okay // MEXICO')
+    end)
+
     -- Cash ------------------------------------------------------
     test('cash shows only above the limit, hidden it has no text', function()
         local function cash(money, limit)
@@ -528,7 +576,8 @@ local function run(paths, log)
             u.cooldowns = { drug = 0, medical = 0, booster = 0 }
             u.notifications = { messages = 1, events = 1 }
         end)
-        local _, vars = title(s, 0, opts('MonoWhite'))
+        -- An odd second: the ready drug is between its red beats.
+        local _, vars = title(s, 1, opts('MonoWhite'))
         local white = '255,255,255,255'
         for _, key in ipairs({ 'EnergyStatusColor', 'NerveStatusColor', 'DrugStatusColor', 'BoostStatusColor',
                 'MedStatusColor', 'MessagesColor', 'EventsCircleColor', 'StatusTitleColor' }) do

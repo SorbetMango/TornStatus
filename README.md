@@ -17,8 +17,9 @@ A lightweight desktop status bar suite for [Torn City](https://www.torn.com/) pl
 - **Plane look**: pick the plane in Settings (Classic or Torn, the one from Torn's travel page). To add a look, such as a Christmas sleigh, make a folder in `@Resources\Images` with `plane_0.png` (flying out, facing right), `plane_1.png` (flying back, facing left) and `style.inc` containing `PlaneAspect=(width / height)`, then set `PlaneStyle` in `UserVariables.inc` and add a button in Settings. White artwork is tinted with the theme color and the landing blink.
 - **Plane widget**: only the airplane and its contrail, always on top of other windows (the bars then leave both out). Hovering over it shows the time left, and after a moment it lets clicks through to whatever is underneath. It reads the cache of a running bar, so it makes no API calls. To move it, turn on **Move plane** in Settings and drag it up or down (the position is remembered), then turn it off again to get the click-through back. Rainmeter keeps a window on one Z level, so this can't be a part of the bar itself.
 - **Hospital & Jail**: countdown with a thin progress line along the bottom of the bar.
-- **Cooldowns**: Booster, Medical and Drug show up dimmed in the last hour and bright when ready.
-- **Racing**: a car shows while you're in Torn and not in a race: after one ends or before you join the next. Click it for the racing page.
+- **Cooldowns**: Booster, Medical and Drug show up dimmed in the last hour and bright when ready. A ready drug blinks red.
+- **Racing**: a car icon shows while you're in Torn and not in a race: after one ends or before you join the next. During a race a light car drives from left to right along the bar as the race goes (timed by the race's start and expected end). Click either for the racing page.
+- **Okay at home**: in Torn City with nothing going on the title is empty; abroad it still says where you are.
 - **Cash**: shown only above $1,000,000 on hand (`CashShowAbove`).
 - **Ranked war**: countdown, live score and the opponent's name in the tooltip.
 - **Faction chain**: length, limit and a local countdown that turns urgent under a minute.
@@ -41,7 +42,7 @@ A lightweight desktop status bar suite for [Torn City](https://www.torn.com/) pl
 
 ```text
 ┌───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│ Okay // TORN CITY  $1,132,775  RW 1,420 vs 980  CH 120/250 02:31                                       🚗  🏥  💊  ⚡  🔥  ✉ │
+│ Abroad // MEXICO  $1,132,775  RW 1,420 vs 980  CH 120/250 02:31                                       🚗  🏥  💊  ⚡  🔥  ✉ │
 └───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 

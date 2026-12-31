@@ -5,16 +5,18 @@
 --  Keep this file ASCII: Rainmeter reads non-BOM scripts as ANSI.
 -- ============================================================
 local json, core, themes, links, linkOpts, tip
-local userMeasure, factionMeasure
+local userMeasure, factionMeasure, raceMeasure
 local state, opts
-local lastUserJson, lastFactionJson = '', ''
-local lastFactionPoll = 0
+local lastUserJson, lastFactionJson, lastRaceJson = '', '', ''
+local lastFactionPoll, lastRacePoll = 0, 0
 local notifyToast, notifySound, notifyChime = false, false, false
 local toastConfig = 'TornStatus\\Popups\\Toast'
 local pendingToast
 local sent = {}
 
 local FACTION_FAST_INTERVAL = 60
+-- While racing without the race's times, ask for them this often (seconds).
+local RACE_POLL_INTERVAL = 60
 
 -- !SetVariable is parsed on every call, so only send real changes.
 local function Send(var, val)
@@ -37,6 +39,7 @@ function Initialize()
 
     userMeasure = SKIN:GetMeasure('MeasureTornAPI')
     factionMeasure = SKIN:GetMeasure('MeasureFactionAPI')
+    raceMeasure = SKIN:GetMeasure('MeasureRaceAPI')
     state = core.newState()
     opts = {
         palette = themes.palette(SKIN:GetVariable('ThemeMode')),
@@ -59,6 +62,7 @@ function Initialize()
         state.noKey = true
         SKIN:Bang('!DisableMeasure', 'MeasureTornAPI')
         SKIN:Bang('!DisableMeasure', 'MeasureFactionAPI')
+        SKIN:Bang('!DisableMeasure', 'MeasureRaceAPI')
     end
 end
 
@@ -97,6 +101,14 @@ local function PollFaction(now)
     end
 end
 
+local function PollRace(now)
+    local raw = raceMeasure and raceMeasure:GetStringValue()
+    if raw == nil or raw == '' or raw == lastRaceJson then return end
+    lastRaceJson = raw
+    local data = Decode(raw, 'race')
+    if data then core.applyRace(state, data, now) end
+end
+
 -- Messages go to the toast (NotifyToast); sound: a .wav to play, or nil.
 local function Notify(messages, sound)
     if #messages == 0 then return end
@@ -129,6 +141,7 @@ function Update()
     if not state.noKey then
         PollUser(now)
         PollFaction(now)
+        PollRace(now)
     end
 
     -- The toast window needs one cycle to exist before it can receive text.
@@ -152,6 +165,10 @@ function Update()
     if info.factionFast and now - math.max(state.factionFetch, lastFactionPoll) >= FACTION_FAST_INTERVAL then
         lastFactionPoll = now
         SKIN:Bang('!CommandMeasure', 'MeasureFactionAPI', 'Update')
+    end
+    if info.raceFetch and now - lastRacePoll >= RACE_POLL_INTERVAL then
+        lastRacePoll = now
+        SKIN:Bang('!CommandMeasure', 'MeasureRaceAPI', 'Update')
     end
     return 0
 end

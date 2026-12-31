@@ -115,6 +115,27 @@ function M.applyUser(s, data, now)
     return true
 end
 
+-- The latest race from /v2/user/races (limit=1, newest first): its schedule
+-- times the car that drives along the bar during a race.
+function M.applyRace(s, data, now)
+    s.raceFetch = now
+    if data.error or type(data.races) ~= 'table' then return false end
+    local race = data.races[1]
+    if type(race) ~= 'table' or type(race.schedule) ~= 'table' then
+        s.race = nil
+        return true
+    end
+    s.race = {
+        id = race.id,
+        title = tostring(race.title or 'Race'),
+        laps = tonumber(race.laps) or 0,
+        status = tostring(race.status or ''),
+        start = tonumber(race.schedule.start) or 0,
+        finish = tonumber(race.schedule['end']) or 0,
+    }
+    return true
+end
+
 -- Faction errors never touch the status line: a player without a
 -- faction still has a perfectly good bar.
 function M.applyFaction(s, data, now)
@@ -174,23 +195,52 @@ local function renderCooldown(vars, prefix, label, left, ready, mid)
     end
 end
 
+-- A ready drug blinks red every other second; between the red beats it takes
+-- the theme's ready color, or its dimmed one when that is red already.
+local function drugBlink(now, pal)
+    if now % 2 == 0 then return BLINK_RED end
+    return pal.drugReady == BLINK_RED and pal.drugMid or pal.drugReady
+end
+
 -- Racing, from the profile icons: the one whose text starts with "Racing".
 -- The car shows in Torn while no race is running: after one ends, or before
 -- you join the next one.
-local function renderRace(vars, u, inTorn, pal)
+-- During a race the car drives along the bar instead (RacePct, HideRaceCar),
+-- timed by the race's schedule. Returns true when the race data is needed.
+local function renderRace(s, vars, u, inTorn, pal, serverNow)
     local text
     for _, value in pairs(u.icons) do
         if type(value) == 'string' and string.find(value, '^Racing') then text = value end
     end
-    local finished = text and string.find(string.lower(text), 'finish')
+    local lower = text and string.lower(text) or ''
+    local finished = string.find(lower, 'finish')
+    local racing = string.find(lower, 'currently racing') ~= nil
     local idle = inTorn and (text == nil or finished)
     vars.HideRace = idle and '0' or '1'
     vars.RaceColor = pal.race
+    vars.HideRaceCar = '1'
+    vars.RacePct = 0
     if finished then
         vars.RaceTooltip = text .. '#CRLF#Click to start a new race'
     else
         vars.RaceTooltip = 'Not racing#CRLF#Click to start a race'
     end
+    if not racing then return false end
+
+    local race = s.race
+    local timed = race and race.start > 0 and race.finish > race.start
+        and race.start <= serverNow and race.status ~= 'finished'
+    if timed then
+        local pct = (serverNow - race.start) / (race.finish - race.start) * 100
+        vars.HideRaceCar = '0'
+        vars.RacePct = string.format('%.2f', math.max(0, math.min(pct, 100)))
+        local left = math.max(0, race.finish - serverNow)
+        vars.RaceTooltip = race.title .. ' (' .. race.laps .. ' laps)#CRLF#'
+            .. (left > 0 and ('Ends in about ' .. M.formatHMS(left)) or 'Finishing...')
+    else
+        vars.RaceTooltip = 'Currently racing#CRLF#Click to open the race'
+    end
+    return not timed
 end
 
 -- Places the visible icons next to each other from the right edge.
@@ -200,6 +250,7 @@ local function placeIcons(vars)
         vars['Slot' .. name] = slot
         if vars['Hide' .. name] ~= '1' then slot = slot + 1 end
     end
+    vars.IconCount = slot
 end
 
 -- Hides the hospital/jail progress bar and the plane with its contrail, and
@@ -380,8 +431,11 @@ local function renderStatus(s, vars, serverNow, elapsed, pal, opts)
     else
         local desc = u.stateDesc
         local place = string.match(desc, '^In (.+)$')
-        if state == 'OKAY' then
-            setTitle(vars, 'Okay // ' .. string.upper(place or 'Torn City'), pal.okay)
+        if state == 'OKAY' and (place == nil or place == 'Torn' or place == 'Torn City') then
+            -- Okay at home is the normal state: nothing to say.
+            setTitle(vars, '', pal.okay)
+        elseif state == 'OKAY' then
+            setTitle(vars, 'Okay // ' .. string.upper(place), pal.okay)
         elseif place then
             setTitle(vars, titleCase(u.state) .. ' // ' .. string.upper(place), pal.okay)
         elseif desc ~= '' then
@@ -486,7 +540,7 @@ end
 function M.view(s, now, opts)
     local pal = opts.palette
     local vars = {}
-    local info = { events = {}, reminders = {}, forceSync = false, factionFast = false, approach = false }
+    local info = { events = {}, reminders = {}, forceSync = false, factionFast = false, approach = false, raceFetch = false }
 
     if not s.user then
         hideRoute(vars)
@@ -551,14 +605,16 @@ function M.view(s, now, opts)
     local boostLeft = secondsLeft(u.cooldowns.booster, elapsed)
     local medLeft = secondsLeft(u.cooldowns.medical, elapsed)
     renderCooldown(vars, 'Drug', 'Drug', drugLeft, pal.drugReady, pal.drugMid)
+    if drugLeft <= 0 then vars.DrugStatusColor = drugBlink(now, pal) end
     renderCooldown(vars, 'Boost', 'Booster', boostLeft, pal.boostReady, pal.boostMid)
     renderCooldown(vars, 'Med', 'Medical', medLeft, pal.medReady, pal.medMid)
-    renderRace(vars, u, inTorn and not s.error, pal)
+    info.raceFetch = renderRace(s, vars, u, inTorn and not s.error, pal, serverNow)
 
     -- In flight the plane has the row to itself (and the countdown).
     if vars.HideRow == '1' then
         hideIcons(vars)
         vars.HideCash = '1'
+        vars.HideRaceCar = '1'
     end
     placeIcons(vars)
     -- Hidden cash has no text, so war and chain move up next to the title.

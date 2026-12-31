@@ -63,6 +63,10 @@ local scenarios = {
     jail = function(user)
         SetStatus(user, 'Jail', 'In jail for 18 mins', 1122)
     end,
+    racing = function(user)
+        -- A third of the way through a race (see Rebuild for its times).
+        user.icons.icon18 = 'Racing - Currently racing'
+    end,
     showcase = function(user)
         SetTravel(user, 'Switzerland', 4460, 11880)
         SetStatus(user, 'Traveling', 'Traveling to Switzerland')
@@ -88,6 +92,11 @@ local function Rebuild()
     state = core.newState()
     core.applyUser(state, user, now)
     core.applyFaction(state, faction, now)
+    if scenario == 'racing' then
+        local t = user.server_time
+        core.applyRace(state, { races = { { id = 1, title = 'Docks', laps = 10, status = 'in_progress',
+            schedule = { start = t - 200, ['end'] = t + 400 } } } }, now)
+    end
     if toggles.staleSync then state.fetchTime = now - 300 end
     if toggles.offline then state.offline = true end
     if toggles.apiError then state.error = 'Incorrect key' end

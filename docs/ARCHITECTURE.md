@@ -168,6 +168,15 @@ Sample: `Test/fixtures/user.json`. Read in `TornCore.applyUser`, `planeView` and
 | `icons` | icons | Racing: the value starting with `Racing` (e.g. `Racing - Currently racing`) |
 | `error.code`, `error.error` | (on failure) | Shown as `API ERROR: <text>` |
 
+`MeasureRaceAPI` reads `/v2/user/races?limit=1&sort=DESC` (`core.applyRace`): the newest
+race's `schedule.start` and `schedule.end` time the car during a race. The script asks for
+it (`info.raceFetch`, at most once a minute) while the icon says `Currently racing` and the
+stored race is missing or finished; otherwise it refreshes hourly. `RacePct` is
+`(now - start) / (end - start)`, clamped to 0-100; the car (`MeterRaceCar`) runs from the left
+margin to the visible icons (`IconCount`). It is the Segoe UI Symbol glyph, so it takes
+`RaceColor`, mirrored with `TransformationMatrix` to face right. Its X is written out in
+the meter, since `[Variables]` are expanded once at load and cannot follow `RacePct`.
+
 ### 4.3 Faction response (v2): fields that are used
 
 Sample: `Test/fixtures/faction.json`. Read in `TornCore.applyFaction`.
@@ -213,7 +222,7 @@ All of this lives in `TornCore.view` and its helpers.
 3. Hospital: `+ In hospital for HH:MM:SS` + a red countdown line along the bottom of the bar.
 4. Jail: `In jail for HH:MM:SS` + a countdown line.
 5. Timer ran out but the API still says so: `Landing...`, `Leaving hospital...`, `Leaving jail...`.
-6. Otherwise `Okay // TORN CITY`, or `<State> // <PLACE>` (e.g. `Abroad // MEXICO`).
+6. Otherwise nothing when Okay in Torn City (the normal state), `Okay // <PLACE>` elsewhere, or `<State> // <PLACE>` (e.g. `Abroad // MEXICO`).
 7. An API error after data was received keeps the old values but replaces the title.
 
 **Right-hand icons** (icons only; values are in tooltips). An icon is hidden until it is
@@ -227,7 +236,7 @@ needed (`Hide<name>`). The visible ones sit next to each other from the right ed
 | ✉ Messages | `Messages*` | unread > 0 |
 | 🔥 Nerve | `Nerve*` | dimmed in the last hour before full, bright when full |
 | ⚡ Energy | `Energy*` | same as nerve |
-| 💊 Drug | `Drug*` | dimmed in the last hour of the cooldown, bright when ready |
+| 💊 Drug | `Drug*` | dimmed in the last hour of the cooldown; when ready it blinks red every other second (between beats the theme's ready color, or its dimmed one if that is red) |
 | 🏥 Medical | `Med*` | same as drug |
 | 🚀 Booster | `Boost*` | same as drug |
 | 🚗 Racing | `Race*` | in Torn (`Okay`, not flying) while no race runs: no `Racing` icon, or one saying the race finished |
@@ -285,7 +294,7 @@ tooltips.
 | Energy / Nerve | `EnergyStatusColor`, `EnergyTooltip`, same with `Nerve` |
 | Cooldowns | `DrugStatusColor`, `DrugTooltip`, same with `Med`, `Boost` |
 | Unread | `MessagesColor`, `MessagesTooltip`, `EventsCircleColor`, `EventsExclColor`, `EventsTooltip` |
-| Racing | `RaceColor`, `RaceTooltip` |
+| Racing | `RaceColor`, `RaceTooltip`, `HideRaceCar`, `RacePct`, `IconCount` |
 
 The second return value of `view` is `info = { events, forceSync, factionFast, approach }`.
 
@@ -307,7 +316,7 @@ The second return value of `view` is `info = { events, forceSync, factionFast, a
 | `armory` | `factions.php?step=your#/tab=armory` | Booster; Drug during or right before a war |
 | `messages` | `messages.php` | ✉ |
 | `events` | `events.php` | Events icon |
-| `racing` | `loader.php?sid=racing` | 🚗 |
+| `racing` | `page.php?sid=racing` | 🚗 |
 
 Pages open in the default browser, or in an installed Chrome app when `TornAppId` is set
 (`chrome_proxy.exe --app-id=… --app-launch-url-for-shortcuts-menu-item=<url>`).
